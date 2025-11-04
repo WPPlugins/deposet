@@ -1,0 +1,267 @@
+<?php
+/**
+ * Cart Handler Class
+ *
+ * @package Deposet
+ */
+
+namespace Deposet\Frontend;
+
+use Deposet\Helpers\Utilities;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * CartHandler class.
+ */
+class CartHandler {
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'add_cart_item_data' ), 10, 2 );
+		add_filter( 'woocommerce_get_cart_item_from_session', array( $this, 'get_cart_item_from_session' ), 10, 2 );
+		add_action( 'woocommerce_before_calculate_totals', array( $this, 'calculate_deposit_totals' ), 99 );
+		add_filter( 'woocommerce_cart_item_price', array( $this, 'display_cart_item_price' ), 10, 3 );
+		add_filter( 'woocommerce_cart_item_name', array( $this, 'display_cart_item_name_with_deposit' ), 10, 3 );
+		add_filter( 'woocommerce_cart_item_subtotal', array( $this, 'display_cart_item_subtotal_with_deposit' ), 10, 3 );
+		add_action( 'woocommerce_cart_totals_after_order_total', array( $this, 'display_deposit_breakdown' ) );
+		add_action( 'woocommerce_review_order_after_order_total', array( $this, 'display_deposit_breakdown' ) );
+		add_filter( 'woocommerce_calculated_total', array( $this, 'recalculate_cart_total' ), 100, 2 );
+	}
+
+	/**
+	 * Add deposit data to cart item.
+	 *
+	 * @param array $cart_item_data Cart item data.
+	 * @param int   $product_id Product ID.
+	 * @return array
+	 */
+	public function add_cart_item_data( $cart_item_data, $product_id ) {
+		if ( isset( $_POST['deposet_option'] ) && 'deposit' === $_POST['deposet_option'] ) {
+			 
+			$product = wc_get_product( $product_id );
+			
+			if ( $product ) {
+				$deposit_data = Utilities::get_product_deposit_data( $product ); 
+				
+				if ( $deposit_data ) {
+					$cart_item_data['deposet'] = array(
+						'enabled'       => true,
+						'type'          => $deposit_data['type'],
+						'amount'        => $deposit_data['amount'],
+						'deposit_value' => $deposit_data['deposit_value'],
+						'remaining'     => $deposit_data['remaining'],
+						'full_price'    => $deposit_data['total'],
+					);
+				}
+			}
+		}
+
+		return $cart_item_data;
+	}
+
+	/**
+	 * Get cart item from session.
+	 *
+	 * @param array $cart_item Cart item.
+	 * @param array $values Values.
+	 * @return array
+	 */
+	public function get_cart_item_from_session( $cart_item, $values ) {
+		if ( isset( $values['deposet'] ) ) {
+			$cart_item['deposet'] = $values['deposet'];
+		}
+
+		return $cart_item;
+	}
+
+	/**
+	 * Calculate deposit totals.
+	 *
+	 * @param \WC_Cart $cart Cart object.
+	 */
+	public function calculate_deposit_totals( $cart ) {
+		if ( is_admin() && ! defined( 'DOING_AJAX' ) ) {
+			return;
+		}
+
+		// Don't modify cart calculation here - let WooCommerce handle it
+		// We'll modify the total in recalculate_price method
+	}
+
+	/**
+	 * Display cart item price with deposit info.
+	 *
+	 * @param string $price Price HTML.
+	 * @param array  $cart_item Cart item.
+	 * @param string $cart_item_key Cart item key.
+	 * @return string
+	 */
+	public function display_cart_item_price( $price, $cart_item, $cart_item_key ) {
+		if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+			$full_price = $cart_item['deposet']['full_price'];
+			$deposit_html = '<span class="deposet-cart-price">';
+			$deposit_html .= '<strong>' . wc_price( $full_price ) . '</strong>';
+			$deposit_html .= '</span>';
+			
+			return $deposit_html;
+		}
+
+		return $price;
+	}
+
+	/**
+	 * Display cart item name with deposit breakdown.
+	 *
+	 * @param string $name Product name.
+	 * @param array  $cart_item Cart item.
+	 * @param string $cart_item_key Cart item key.
+	 * @return string
+	 */
+	public function display_cart_item_name_with_deposit( $name, $cart_item, $cart_item_key ) {
+		if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+			$deposit_value = $cart_item['deposet']['deposit_value'];
+			$remaining = $cart_item['deposet']['remaining'];
+			
+			$name .= '<br><small class="deposet-item-breakdown">';
+			$name .= '<strong>' . esc_html__( 'Deposit amount:', 'deposet' ) . '</strong> ' . wc_price( $deposit_value ) . '<br>';
+			$name .= '<strong>' . esc_html__( 'Future payments:', 'deposet' ) . '</strong> ' . wc_price( $remaining );
+			$name .= '</small>';
+		}
+
+		return $name;
+	}
+
+	/**
+	 * Display cart item subtotal with deposit info.
+	 *
+	 * @param string $subtotal Subtotal HTML.
+	 * @param array  $cart_item Cart item.
+	 * @param string $cart_item_key Cart item key.
+	 * @return string
+	 */
+	public function display_cart_item_subtotal_with_deposit( $subtotal, $cart_item, $cart_item_key ) {
+		if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+			$deposit_value = $cart_item['deposet']['deposit_value'];
+			$quantity = $cart_item['quantity'];
+			$total_deposit = $deposit_value * $quantity;
+			
+			$subtotal .= '<br><small class="deposet-subtotal-note">';
+			$subtotal .= '(' . wc_price( $total_deposit ) . ' ' . esc_html__( 'payable in deposit', 'deposet' ) . ')';
+			$subtotal .= '</small>';
+		}
+
+		return $subtotal;
+	}
+
+	/**
+	 * Display deposit breakdown in cart/checkout.
+	 */
+	public function display_deposit_breakdown() {
+		$has_deposit = false;
+		$total_deposit = 0;
+		$total_remaining = 0;
+		$regular_amount = 0;
+
+		foreach ( WC()->cart->get_cart() as $cart_item ) {
+			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+				$has_deposit = true;
+				$quantity = $cart_item['quantity'];
+				$total_deposit += $cart_item['deposet']['deposit_value'] * $quantity;
+				$total_remaining += $cart_item['deposet']['remaining'] * $quantity;
+			} else {
+				// Regular items
+				$regular_amount += $cart_item['line_subtotal'];
+			}
+		}
+
+		if ( ! $has_deposit ) {
+			return;
+		}
+
+		// Store deposit info in cart for checkout processing
+		WC()->cart->deposit_info = array(
+			'deposit_enabled' => true,
+			'deposit_amount' => $total_deposit,
+			'remaining_amount' => $total_remaining,
+			'regular_amount' => $regular_amount,
+			'deposit_breakdown' => array(
+				'deposit' => $total_deposit,
+				'remaining' => $total_remaining,
+			),
+			'payment_schedule' => array(
+				'deposit' => array(
+					'id' => '',
+					'title' => __( 'Deposit', 'deposet' ),
+					'type' => 'deposit',
+					'total' => $total_deposit,
+				),
+				'remaining' => array(
+					'id' => '',
+					'title' => __( 'Remaining Balance', 'deposet' ),
+					'type' => 'remaining',
+					'total' => $total_remaining,
+				),
+			),
+		);
+
+		$to_pay_text = __( 'Due Today', 'deposet' );
+		$future_payment_text = __( 'Future Payments', 'deposet' );
+		?>
+		<tr class="deposet-breakdown">
+			<th><?php echo esc_html( $to_pay_text ); ?></th>
+			<td data-title="<?php echo esc_attr( $to_pay_text ); ?>">
+				<strong><?php echo wp_kses_post( wc_price( $total_deposit + $regular_amount ) ); ?></strong>
+			</td>
+		</tr>
+		<tr class="deposet-breakdown">
+			<th><?php echo esc_html( $future_payment_text ); ?></th>
+			<td data-title="<?php echo esc_attr( $future_payment_text ); ?>">
+				<strong><?php echo wp_kses_post( wc_price( $total_remaining ) ); ?></strong>
+			</td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * Recalculate cart total for deposits.
+	 *
+	 * @param float    $total Cart total.
+	 * @param \WC_Cart $cart Cart object.
+	 * @return float
+	 */
+	public function recalculate_cart_total( $total, $cart ) {
+		$has_deposit = false;
+		$deposit_amount = 0;
+		$due_amount = 0;
+		$regular_amount = 0;
+
+		foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+				$has_deposit = true;
+				$deposit_value = $cart_item['deposet']['deposit_value'];
+				$remaining = $cart_item['deposet']['remaining'];
+				$quantity = $cart_item['quantity'];
+				
+				$deposit_amount += $deposit_value * $quantity;
+				$due_amount += $remaining * $quantity;
+			} else {
+				// Regular items - add full price
+				$regular_amount += $cart_item['line_subtotal'];
+			}
+		}
+
+		if ( $has_deposit ) {
+			// Store deposit info in session
+			WC()->session->set( 'deposet_cart_deposit_amount', $deposit_amount );
+			WC()->session->set( 'deposet_cart_due_amount', $due_amount );
+			WC()->session->set( 'deposet_cart_regular_amount', $regular_amount );
+			
+			return $total;
+		}
+
+		return $total;
+	}
+}
