@@ -330,6 +330,7 @@ class Settings {
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 			
 			<?php settings_errors(); ?>
+			
 			<div class="notice notice-info is-dismissible">
 				<p>
 					<strong><?php esc_html_e( 'Important:', 'deposet' ); ?></strong>

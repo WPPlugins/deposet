@@ -164,16 +164,44 @@ class CartHandler {
 		$total_deposit = 0;
 		$total_remaining = 0;
 		$regular_amount = 0;
+		$is_checkout_deposit = false;
 
-		foreach ( WC()->cart->get_cart() as $cart_item ) {
-			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
-				$has_deposit = true;
-				$quantity = $cart_item['quantity'];
-				$total_deposit += $cart_item['deposet']['deposit_value'] * $quantity;
-				$total_remaining += $cart_item['deposet']['remaining'] * $quantity;
+		// Check if checkout deposit is selected
+		if ( is_checkout() ) {
+			$checkout_deposit_option = '';
+			if ( isset( $_POST['post_data'] ) ) {
+				parse_str( $_POST['post_data'], $post_data );
+				$checkout_deposit_option = isset( $post_data['deposet_checkout_option'] ) ? sanitize_text_field( $post_data['deposet_checkout_option'] ) : '';
+			} elseif ( isset( $_POST['deposet_checkout_option'] ) ) {
+				$checkout_deposit_option = sanitize_text_field( $_POST['deposet_checkout_option'] );
 			} else {
-				// Regular items
-				$regular_amount += $cart_item['line_subtotal'];
+				$checkout_deposit_option = WC()->session->get( 'deposet_checkout_option' );
+			}
+
+			if ( 'deposit' === $checkout_deposit_option ) {
+				$deposit_data = WC()->session->get( 'deposet_checkout_deposit_data' );
+				if ( $deposit_data ) {
+					$has_deposit = true;
+					$is_checkout_deposit = true;
+					$total_deposit = $deposit_data['deposit_value'];
+					$total_remaining = $deposit_data['remaining'];
+					$regular_amount = 0;
+				}
+			}
+		}
+
+		// If not checkout deposit, check for product deposits
+		if ( ! $is_checkout_deposit ) {
+			foreach ( WC()->cart->get_cart() as $cart_item ) {
+				if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+					$has_deposit = true;
+					$quantity = $cart_item['quantity'];
+					$total_deposit += $cart_item['deposet']['deposit_value'] * $quantity;
+					$total_remaining += $cart_item['deposet']['remaining'] * $quantity;
+				} else {
+					// Regular items
+					$regular_amount += $cart_item['line_subtotal'];
+				}
 			}
 		}
 

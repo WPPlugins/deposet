@@ -1,10 +1,10 @@
-=== Deposits & Partial Payments for WooCommerce - Deposet ===
+=== Deposits & Partial Payments for WooCommerce - Deposet  ===
 Contributors: aethonic
 Tags: woocommerce, deposits, partial payments, payment plans, installments
 Requires at least: 5.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Enable deposits and partial payments for WooCommerce products with flexible paym
 
 == Description ==
 
-Deposet is a powerful WooCommerce extension that allows customers to pay deposits on products and complete payments later. Perfect for high-value items, pre-orders, or custom products.
+[Deposet](https://aethonic.com/deposet/)  is a powerful WooCommerce extension that allows customers to pay deposits on products and complete payments later. Perfect for high-value items, pre-orders, or custom products.
 
 = Features =
 
@@ -54,6 +54,9 @@ Deposet is a powerful WooCommerce extension that allows customers to pay deposit
 
 
 == Changelog ==
+
+= 1.0.1=
+* new: deposit option for checkout page
 
 = 1.0.0 =
 * Initial release

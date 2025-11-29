@@ -421,3 +421,41 @@
 		align-items: flex-start;
 	}
 }
+
+
+.post-type-deposet_payment .wp-list-table .order-preview,.woocommerce_page_wc-orders .wp-list-table .order-preview {
+    float: right;
+    width: 16px;
+    padding: 20px 4px 4px 4px;
+    height: 0;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: 4px
+}
+
+.post-type-deposet_payment .wp-list-table .order-preview::before,.woocommerce_page_wc-orders .wp-list-table .order-preview::before {
+    font-family: WooCommerce;
+    speak: never;
+    font-weight: 400;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+    margin: 0;
+    text-indent: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    content: "\e010";
+    line-height: 16px;
+    font-size: 14px;
+    vertical-align: middle;
+    top: 4px
+}
+.post-type-deposet_payment .order_date.small-screen-only,
+.post-type-deposet_payment .order_status.small-screen-only{
+	display: none;
+}

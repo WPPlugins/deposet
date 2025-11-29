@@ -7,6 +7,8 @@
 
 namespace Deposet\Frontend;
 
+use Deposet\Helpers\Utilities;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -26,7 +28,12 @@ class CheckoutHandler {
 		add_filter( 'woocommerce_order_formatted_line_subtotal', array( $this, 'modify_order_item_subtotal' ), 10, 3 );
 		add_action( 'woocommerce_checkout_create_order', array( $this, 'modify_order_total_for_deposits' ), 10, 2 );
 		add_action( 'woocommerce_thankyou', array( $this, 'modify_thankyou_order_summary' ), 5 );
-		 
+		
+		// Checkout page deposit functionality
+		add_action( 'woocommerce_review_order_before_payment', array( $this, 'display_checkout_deposit_options' ), 10 );
+		add_action( 'woocommerce_checkout_update_order_meta', array( $this, 'save_checkout_deposit_meta' ), 10, 2 );
+		add_filter( 'woocommerce_calculated_total', array( $this, 'apply_checkout_deposit_to_total' ), 100, 2 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_checkout_scripts' ) );
 	}
 
 	/**
@@ -59,17 +66,27 @@ class CheckoutHandler {
 		$total_deposit_amount = 0;
 		$regular_amount = 0;
 
-		foreach ( $order->get_items() as $item ) {
-			if ( $item->get_meta( '_deposet_enabled' ) === 'yes' ) {
+		// Check if this is a checkout deposit order
+		if ( isset( $_POST['deposet_checkout_option'] ) && 'deposit' === $_POST['deposet_checkout_option'] ) {
+			$deposit_data = WC()->session->get( 'deposet_checkout_deposit_data' );
+			if ( $deposit_data ) {
 				$has_deposit = true;
-				$deposit_value = $item->get_meta( '_deposet_deposit_value' );
-				$quantity = $item->get_quantity();
-				
-				// Calculate deposit amount for reference
-				$total_deposit_amount += $deposit_value * $quantity;
-			} else {
-				// Regular items - add full price
-				$regular_amount += $item->get_subtotal();
+				$total_deposit_amount = $deposit_data['deposit_value'];
+			}
+		} else {
+			// Process product-based deposits
+			foreach ( $order->get_items() as $item ) {
+				if ( $item->get_meta( '_deposet_enabled' ) === 'yes' ) {
+					$has_deposit = true;
+					$deposit_value = $item->get_meta( '_deposet_deposit_value' );
+					$quantity = $item->get_quantity();
+					
+					// Calculate deposit amount for reference
+					$total_deposit_amount += $deposit_value * $quantity;
+				} else {
+					// Regular items - add full price
+					$regular_amount += $item->get_subtotal();
+				}
 			}
 		}
 
@@ -155,19 +172,41 @@ class CheckoutHandler {
 			$has_deposit = false;
 			$total_remaining = 0;
 			$total_deposit_paid = 0;
+			$is_checkout_deposit = false;
 
-			foreach ( $order->get_items() as $item ) {
-				if ( $item->get_meta( '_deposet_enabled' ) === 'yes' ) {
+			// Check if this is a checkout deposit order
+			if ( $order->get_meta( '_deposet_checkout_deposit' ) === 'yes' ) {
+				$is_checkout_deposit = true;
+				$deposit_data = WC()->session->get( 'deposet_checkout_deposit_data' );
+				
+				if ( $deposit_data ) {
 					$has_deposit = true;
-					$remaining = $item->get_meta( '_deposet_remaining' );
-					$deposit_value = $item->get_meta( '_deposet_deposit_value' );
-					$quantity = $item->get_quantity();
+					$total_deposit_paid = $deposit_data['deposit_value'];
+					$total_remaining = $deposit_data['remaining'];
 					
-					$total_remaining += $remaining * $quantity;
-					$total_deposit_paid += $deposit_value * $quantity;
-				} else {
-					// Regular items - add full price to deposit paid
-					$total_deposit_paid += $item->get_subtotal();
+					// Store checkout deposit data in order meta
+					$order->update_meta_data( '_deposet_checkout_deposit_type', $deposit_data['type'] );
+					$order->update_meta_data( '_deposet_checkout_deposit_amount', $deposit_data['amount'] );
+					
+					// Clear session data
+					WC()->session->__unset( 'deposet_checkout_deposit_data' );
+					WC()->session->__unset( 'deposet_checkout_option' );
+				}
+			} else {
+				// Process product-based deposits
+				foreach ( $order->get_items() as $item ) {
+					if ( $item->get_meta( '_deposet_enabled' ) === 'yes' ) {
+						$has_deposit = true;
+						$remaining = $item->get_meta( '_deposet_remaining' );
+						$deposit_value = $item->get_meta( '_deposet_deposit_value' );
+						$quantity = $item->get_quantity();
+						
+						$total_remaining += $remaining * $quantity;
+						$total_deposit_paid += $deposit_value * $quantity;
+					} else {
+						// Regular items - add full price to deposit paid
+						$total_deposit_paid += $item->get_subtotal();
+					}
 				}
 			}
 
@@ -177,6 +216,10 @@ class CheckoutHandler {
 				$order->update_meta_data( '_deposet_total_remaining', $total_remaining );
 				$order->update_meta_data( '_deposet_status', 'partial' );
 				$order->update_meta_data( '_deposet_deposit_paid', $total_deposit_paid );
+				
+				if ( $is_checkout_deposit ) {
+					$order->update_meta_data( '_deposet_is_checkout_deposit', 'yes' );
+				}
 				
 				// Create payment schedule using PaymentSchedule class
 				$payment_schedule = new \Deposet\Orders\PaymentSchedule();
@@ -188,10 +231,12 @@ class CheckoutHandler {
 				$order->save();
 
 				// Add order note.
+				$deposit_type_text = $is_checkout_deposit ? __( 'Checkout', 'deposet' ) : __( 'Product', 'deposet' );
 				$order->add_order_note(
 					sprintf(
-						/* translators: 1: Deposit amount, 2: Remaining amount */
-						__( 'Deposit payment received: %1$s. Remaining balance: %2$s', 'deposet' ),
+						/* translators: 1: Deposit type, 2: Deposit amount, 3: Remaining amount */
+						__( '%1$s deposit payment received: %2$s. Remaining balance: %3$s', 'deposet' ),
+						$deposit_type_text,
 						wc_price( $total_deposit_paid ),
 						wc_price( $total_remaining )
 					)
@@ -297,6 +342,23 @@ class CheckoutHandler {
 			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
 				$has_deposit = true;
 				break;
+			}
+		}
+
+		// Check if checkout deposit is selected
+		if ( ! $has_deposit ) {
+			$checkout_deposit_option = '';
+			if ( isset( $_POST['post_data'] ) ) {
+				parse_str( $_POST['post_data'], $post_data );
+				$checkout_deposit_option = isset( $post_data['deposet_checkout_option'] ) ? sanitize_text_field( $post_data['deposet_checkout_option'] ) : '';
+			} elseif ( isset( $_POST['deposet_checkout_option'] ) ) {
+				$checkout_deposit_option = sanitize_text_field( $_POST['deposet_checkout_option'] );
+			} else {
+				$checkout_deposit_option = WC()->session->get( 'deposet_checkout_option' );
+			}
+
+			if ( 'deposit' === $checkout_deposit_option ) {
+				$has_deposit = true;
 			}
 		}
 
@@ -411,5 +473,224 @@ class CheckoutHandler {
 		
 		
 		return$subtotal;
+	}
+
+	/**
+	 * Display checkout deposit options on checkout page.
+	 */
+	public function display_checkout_deposit_options() {
+		// Check if checkout deposits are enabled
+		if ( get_option( 'deposet_checkout_enabled' ) !== 'yes' ) {
+			return;
+		}
+
+		// Check if deposits are globally enabled
+		if ( get_option( 'deposet_enable' ) !== 'yes' ) {
+			return;
+		}
+
+		// Check if user can use deposits
+		if ( ! Utilities::can_user_use_deposits( get_current_user_id() ) ) {
+			return;
+		}
+
+		// Check if cart already has product-based deposits
+		$has_product_deposit = false;
+		foreach ( WC()->cart->get_cart() as $cart_item ) {
+			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+				$has_product_deposit = true;
+				break;
+			}
+		}
+
+		// Don't show checkout deposit if product deposits are already applied
+		if ( $has_product_deposit ) {
+			return;
+		}
+
+		// Calculate cart subtotal (product prices only, without tax/shipping)
+		$cart_subtotal = WC()->cart->get_subtotal();
+		$cart_subtotal_float = floatval( $cart_subtotal );
+
+		if ( $cart_subtotal_float <= 0 ) {
+			return;
+		}
+
+		// Get deposit settings
+		$deposit_type = get_option( 'deposet_type', 'percentage' );
+		$deposit_amount = get_option( 'deposet_amount', '50' );
+		$default_selection = get_option( 'deposet_default_selection', 'deposit' );
+
+		// Calculate deposit based on subtotal (total product price)
+		$deposit_data = Utilities::calculate_checkout_deposit( $cart_subtotal_float, $deposit_type, $deposit_amount );
+
+		if ( ! $deposit_data ) {
+			return;
+		}
+
+		// Load template
+		wc_get_template(
+			'checkout-deposit-options.php',
+			array(
+				'deposit_data'      => $deposit_data,
+				'default_selection' => $default_selection,
+			),
+			'deposet',
+			DEPOSET_PLUGIN_DIR . 'templates/'
+		);
+	}
+
+	/**
+	 * Save checkout deposit meta to order.
+	 *
+	 * @param int   $order_id Order ID.
+	 * @param array $posted_data Posted data.
+	 */
+	public function save_checkout_deposit_meta( $order_id, $posted_data ) {
+		if ( ! isset( $_POST['deposet_checkout_option'] ) ) {
+			return;
+		}
+
+		$checkout_deposit_option = sanitize_text_field( $_POST['deposet_checkout_option'] );
+
+		if ( 'deposit' !== $checkout_deposit_option ) {
+			return;
+		}
+
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
+			return;
+		}
+
+		// Mark order as having checkout deposit
+		$order->update_meta_data( '_deposet_checkout_deposit', 'yes' );
+		$order->save();
+	}
+
+	/**
+	 * Apply checkout deposit to cart total.
+	 *
+	 * @param float    $total Cart total.
+	 * @param \WC_Cart $cart Cart object.
+	 * @return float
+	 */
+	public function apply_checkout_deposit_to_total( $total, $cart ) {
+		// Check if checkout deposits are enabled
+		if ( get_option( 'deposet_checkout_enabled' ) !== 'yes' ) {
+			return $total;
+		}
+
+		// Check if deposits are globally enabled
+		if ( get_option( 'deposet_enable' ) !== 'yes' ) {
+			return $total;
+		}
+
+		// Check if checkout deposit option is selected
+		if ( ! isset( $_POST['deposet_checkout_option'] ) && ! isset( $_POST['post_data'] ) ) {
+			// Try to get from session
+			$checkout_deposit_option = WC()->session->get( 'deposet_checkout_option' );
+			if ( ! $checkout_deposit_option ) {
+				return $total;
+			}
+		} else {
+			// Get from POST data
+			$post_data = array();
+			if ( isset( $_POST['post_data'] ) ) {
+				parse_str( $_POST['post_data'], $post_data );
+			} else {
+				$post_data = $_POST;
+			}
+
+			$checkout_deposit_option = isset( $post_data['deposet_checkout_option'] ) ? sanitize_text_field( $post_data['deposet_checkout_option'] ) : '';
+			
+			// Save to session for AJAX updates
+			if ( $checkout_deposit_option ) {
+				WC()->session->set( 'deposet_checkout_option', $checkout_deposit_option );
+			}
+		}
+
+		if ( 'deposit' !== $checkout_deposit_option ) {
+			return $total;
+		}
+
+		// Check if cart already has product-based deposits
+		$has_product_deposit = false;
+		foreach ( $cart->get_cart() as $cart_item ) {
+			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
+				$has_product_deposit = true;
+				break;
+			}
+		}
+
+		// Don't apply checkout deposit if product deposits are already applied
+		if ( $has_product_deposit ) {
+			return $total;
+		}
+
+		// Get cart subtotal (product prices only, without tax/shipping)
+		$cart_subtotal = $cart->get_subtotal();
+		$cart_subtotal_float = floatval( $cart_subtotal );
+
+		if ( $cart_subtotal_float <= 0 ) {
+			return $total;
+		}
+
+		// Get deposit settings
+		$deposit_type = get_option( 'deposet_type', 'percentage' );
+		$deposit_amount = get_option( 'deposet_amount', '50' );
+
+		// Calculate deposit based on subtotal (total product price)
+		$deposit_data = Utilities::calculate_checkout_deposit( $cart_subtotal_float, $deposit_type, $deposit_amount );
+
+		if ( ! $deposit_data ) {
+			return $total;
+		}
+
+		// Store deposit info in session (include full total for reference)
+		$deposit_data['full_total'] = $total; // Store original total for reference
+		WC()->session->set( 'deposet_checkout_deposit_data', $deposit_data );
+
+		// Calculate tax and shipping if applicable
+		$tax_total = floatval( $cart->get_total_tax() );
+		$shipping_total = floatval( $cart->get_shipping_total() );
+		
+		// Deposit is calculated on subtotal only
+		// Tax and shipping are added in full (not proportional)
+		// This ensures customer pays full tax/shipping with deposit
+		$deposit_with_fees = $deposit_data['deposit_value'] + $tax_total + $shipping_total;
+		
+		// Return deposit amount + full tax + full shipping
+		return $deposit_with_fees;
+	}
+
+	/**
+	 * Enqueue checkout scripts.
+	 */
+	public function enqueue_checkout_scripts() {
+		if ( ! is_checkout() ) {
+			return;
+		}
+
+		// Check if checkout deposits are enabled
+		if ( get_option( 'deposet_checkout_enabled' ) !== 'yes' ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'deposet-checkout',
+			DEPOSET_PLUGIN_URL . 'assets/js/checkout.js',
+			array( 'jquery', 'wc-checkout' ),
+			DEPOSET_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'deposet-checkout',
+			'deposetCheckout',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'deposet-checkout-nonce' ),
+			)
+		);
 	}
 }

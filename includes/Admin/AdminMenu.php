@@ -65,6 +65,16 @@ class AdminMenu {
 			'edit.php?post_type=deposet_payment'
 		);
 
+		// Payment Plans submenu
+		add_submenu_page(
+			'deposet-settings',
+			__( 'Payment Plans', 'deposet' ),
+			__( 'Payment Plans', 'deposet' ),
+			'manage_woocommerce',
+			'deposet-payment-plans',
+			array( $this, 'payment_plans_page' )
+		);
+
 		// Email Settings submenu
 		add_submenu_page(
 			'deposet-settings',
@@ -99,7 +109,19 @@ class AdminMenu {
 		$category_deposits = new CategoryDeposits();
 		$category_deposits->render_page();
 	}
-	
+
+	/**
+	 * Payment plans page callback.
+	 */
+	public function payment_plans_page() {
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Payment Plans', 'deposet' ); ?></h1>
+			<p><?php esc_html_e( 'Payment plans functionality is coming soon.', 'deposet' ); ?></p>
+		</div>
+		<?php
+	}
+
 	/**
 	 * Redirect to WooCommerce email settings.
 	 */

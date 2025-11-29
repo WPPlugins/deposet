@@ -261,4 +261,35 @@ class Utilities {
 
 		return $gateway_id;
 	}
+
+	/**
+	 * Calculate checkout deposit based on total amount.
+	 *
+	 * @param float  $total Total amount.
+	 * @param string $type Deposit type (fixed or percentage).
+	 * @param float  $amount Deposit amount.
+	 * @return array|false
+	 */
+	public static function calculate_checkout_deposit( $total, $type, $amount ) {
+		if ( $total <= 0 || ! $amount ) {
+			return false;
+		}
+
+		// Calculate deposit amount.
+		if ( 'percentage' === $type ) {
+			$deposit_value = ( $total * $amount ) / 100;
+		} else {
+			$deposit_value = min( floatval( $amount ), $total );
+		}
+
+		$remaining = $total - $deposit_value;
+
+		return array(
+			'type'          => $type,
+			'amount'        => $amount,
+			'deposit_value' => $deposit_value,
+			'remaining'     => $remaining,
+			'total'         => $total,
+		);
+	}
 }

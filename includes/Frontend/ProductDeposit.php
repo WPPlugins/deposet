@@ -26,7 +26,7 @@ class ProductDeposit {
 	 * Enqueue frontend scripts.
 	 */
 	public function enqueue_scripts() {
-		if ( ! is_product() ) {
+		if ( ! is_product() && ! is_checkout() ) {
 			return;
 		}
 

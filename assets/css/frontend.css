@@ -264,6 +264,8 @@
 	display: block !important;
 }
 
+/* Checkout Deposit Options - Uses same styling as product deposit options (.deposet-options) */
+
 /* Deposit Payment Table */
 .deposet-payment-table {
 	margin: 30px 0;
