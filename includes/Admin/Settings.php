@@ -42,17 +42,9 @@ class Settings {
 		wp_enqueue_script(
 			'deposet-admin',
 			DEPOSET_PLUGIN_URL . 'assets/js/admin.js',
-			array( 'jquery', 'wp-i18n' ),
+			array( 'jquery' ),
 			DEPOSET_VERSION,
 			true
-		);
-
-		// Register the JSON translations so the validation messages inside
-		// admin.js are localised too.
-		wp_set_script_translations(
-			'deposet-admin',
-			'deposet',
-			DEPOSET_PLUGIN_DIR . 'languages'
 		);
 
 		// Add inline script for multiselect functionality
@@ -107,7 +99,6 @@ class Settings {
 
 		// Register fields. Deposit amounts/types are now managed in Plans.
 		$this->register_general_fields();
-		$this->register_deposit_fields();
 		$this->register_payment_fields();
 	}
 
@@ -179,7 +170,7 @@ class Settings {
 			<?php endforeach; ?>
 		</select>
 		<p class="description">
-			<?php esc_html_e( 'Choose where shoppers can opt into deposits. This applies to all plans, including product- and category-specific ones.', 'deposet' ); ?>
+			<?php esc_html_e( 'Choose where shoppers can opt into the store-wide default deposit. Product- and category-specific plans always appear on the product page.', 'deposet' ); ?>
 		</p>
 		<?php
 	}
@@ -192,86 +183,6 @@ class Settings {
 	 */
 	public function sanitize_display_location( $value ) {
 		return in_array( $value, array( 'product', 'checkout', 'both' ), true ) ? $value : 'both';
-	}
-
-	/**
-	 * Register deposit calculation fields.
-	 */
-	private function register_deposit_fields() {
-		register_setting( 'deposet_settings', 'deposet_deposit_base', array( $this, 'sanitize_deposit_base' ) );
-		add_settings_field(
-			'deposet_deposit_base',
-			__( 'Deposit Calculation Base', 'deposet' ),
-			array( $this, 'deposit_base_field' ),
-			'deposet-settings',
-			'deposet_deposit_section',
-			array( 'id' => 'deposet_deposit_base' )
-		);
-	}
-
-	/**
-	 * Render the deposit calculation base selector.
-	 *
-	 * @param array $args Field args.
-	 */
-	public function deposit_base_field( $args ) {
-		$value   = \Deposet\Helpers\Utilities::get_deposit_base_mode();
-		$options = array(
-			'subtotal'    => __( 'Product subtotal only - shipping, tax & fees charged in full upfront', 'deposet' ),
-			'order_total' => __( 'Full order total - shipping, tax & fees included in the deposit', 'deposet' ),
-		);
-		?>
-		<select name="<?php echo esc_attr( $args['id'] ); ?>" id="<?php echo esc_attr( $args['id'] ); ?>">
-			<?php foreach ( $options as $key => $label ) : ?>
-				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $value, $key ); ?>>
-					<?php echo esc_html( $label ); ?>
-				</option>
-			<?php endforeach; ?>
-		</select>
-		<p class="description">
-			<?php esc_html_e( 'Which amount the checkout deposit percentage (or fixed amount) is calculated from.', 'deposet' ); ?>
-		</p>
-		<p class="description">
-			<strong><?php esc_html_e( 'Example:', 'deposet' ); ?></strong>
-			<?php
-			printf(
-				/* translators: 1: product subtotal, 2: shipping cost. */
-				esc_html__( 'a cart with %1$s of products plus %2$s shipping, on a 50%% deposit.', 'deposet' ),
-				wp_kses_post( wc_price( 100 ) ),
-				wp_kses_post( wc_price( 100 ) )
-			);
-			?>
-			<br />
-			<?php
-			printf(
-				/* translators: %s: amount charged at checkout. */
-				esc_html__( 'Product subtotal only: %s due now.', 'deposet' ),
-				wp_kses_post( wc_price( 150 ) )
-			);
-			?>
-			<br />
-			<?php
-			printf(
-				/* translators: %s: amount charged at checkout. */
-				esc_html__( 'Full order total: %s due now.', 'deposet' ),
-				wp_kses_post( wc_price( 100 ) )
-			);
-			?>
-		</p>
-		<p class="description">
-			<?php esc_html_e( 'Applies to the checkout-wide deposit option and to per-product deposit rules. Per-product rules still work out the deposit from the product price; on "Full order total" they defer the same share of shipping, tax and fees alongside it.', 'deposet' ); ?>
-		</p>
-		<?php
-	}
-
-	/**
-	 * Sanitize the deposit calculation base value.
-	 *
-	 * @param string $value Raw value.
-	 * @return string
-	 */
-	public function sanitize_deposit_base( $value ) {
-		return in_array( $value, array( 'subtotal', 'order_total' ), true ) ? $value : 'subtotal';
 	}
 
 	/**
@@ -321,7 +232,6 @@ class Settings {
 		$plans_url = admin_url( 'admin.php?page=deposet-plans' );
 		echo '<p>' . esc_html__( 'Deposit amounts, types, force-deposit and default selection are now managed per Deposit Rule.', 'deposet' ) . ' ';
 		echo '<a href="' . esc_url( $plans_url ) . '">' . esc_html__( 'Manage Deposit Rules →', 'deposet' ) . '</a></p>';
-		echo '<p>' . esc_html__( 'The setting below controls which amount those deposits are calculated from.', 'deposet' ) . '</p>';
 	}
 
 	public function payment_section_callback() {

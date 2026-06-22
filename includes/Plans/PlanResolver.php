@@ -17,7 +17,6 @@ namespace Deposet\Plans;
 
 use Deposet\Helpers\Utilities;
 use Deposet\Plans\PlanRepository;
-use Deposet\Install\Migration;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,19 +24,6 @@ defined( 'ABSPATH' ) || exit;
  * PlanResolver class.
  */
 class PlanResolver {
-
-	/**
-	 * Whether the legacy (pre-Plans) resolution should still be used.
-	 *
-	 * Once the Plans migration has run, Deposit Rules are the single source of
-	 * truth: a product with no matching rule has no deposit. Before that, the
-	 * legacy global/category/per-product options keep behaving as they did.
-	 *
-	 * @return bool
-	 */
-	private static function use_legacy_fallback() {
-		return ! get_option( Migration::FLAG );
-	}
 
 	/**
 	 * Whether deposits are enabled/available for a given product.
@@ -73,31 +59,32 @@ class PlanResolver {
 			}
 		}
 
-		// The display-location setting governs every deposit shown on the product
-		// page. When set to checkout-only nothing renders here — product- and
-		// category-specific plans are picked up by the checkout deposit option.
+		// A product- or category-specific deposit is explicit merchant intent and
+		// always shows on the product page, regardless of the display-location setting.
+		if ( self::has_specific_product_deposit( $product ) ) {
+			return true;
+		}
+
+		// Otherwise only the store-wide default applies — respect where the merchant
+		// chose to surface it (product page / checkout / both).
 		if ( ! self::product_display_enabled() ) {
 			return false;
 		}
 
-		// A product- or category-specific deposit is explicit merchant intent.
-		if ( self::has_specific_product_deposit( $product ) ) {
-			return true;
-		}
+		$product_id     = $product->get_id();
+		$global_enabled = get_option( 'deposet_enable', 'no' );
 
 		// A matching (all-scope) plan applies, with its exclusion list respected.
 		if ( self::match_product_plan( $product ) ) {
 			return true;
 		}
 
-		// No rule matches this product. Without the legacy fallback that means
-		// no deposit, rather than silently applying the global default amount.
-		if ( ! self::use_legacy_fallback() ) {
+		// Legacy override explicitly disabling this product.
+		if ( 'no' === get_post_meta( $product_id, '_deposet_enable', true ) ) {
 			return false;
 		}
 
-		// Legacy override explicitly disabling this product.
-		return 'no' !== get_post_meta( $product->get_id(), '_deposet_enable', true );
+		return ( 'yes' === $global_enabled );
 	}
 
 	/**
@@ -105,8 +92,8 @@ class PlanResolver {
 	 *
 	 * This is distinct from the store-wide default deposit: specific deposits are
 	 * explicit merchant intent (a plan scoped to this product/category, or a legacy
-	 * per-product override / category rule). Where they surface is still governed
-	 * by the "deposit display location" setting.
+	 * per-product override / category rule) and therefore always appear on the
+	 * product page, independent of the "deposit display location" setting.
 	 *
 	 * @param \WC_Product $product Product object.
 	 * @return bool
@@ -120,10 +107,6 @@ class PlanResolver {
 		$plan = self::match_product_plan( $product );
 		if ( $plan && in_array( $plan['scope'], array( 'products', 'categories' ), true ) ) {
 			return true;
-		}
-
-		if ( ! self::use_legacy_fallback() ) {
-			return false;
 		}
 
 		// Legacy per-product override explicitly enabling deposits.
@@ -549,14 +532,11 @@ class PlanResolver {
 	 * @return array|false
 	 */
 	public static function for_checkout_total( $total ) {
-		$plan = self::get_checkout_plan();
+		$plan = self::get_store_default_plan();
 
 		if ( $plan && in_array( $plan['type'], array( 'fixed', 'percentage' ), true ) && '' !== (string) $plan['amount'] ) {
 			$deposit_type   = $plan['type'];
 			$deposit_amount = $plan['amount'];
-		} elseif ( ! self::use_legacy_fallback() ) {
-			// No rule covers this cart, so there is no checkout-wide deposit.
-			return false;
 		} else {
 			// Fallback to legacy global settings.
 			$deposit_type   = get_option( 'deposet_type', 'percentage' );
@@ -564,57 +544,6 @@ class PlanResolver {
 		}
 
 		return Utilities::calculate_checkout_deposit( $total, $deposit_type, $deposit_amount );
-	}
-
-	/**
-	 * Best plan for the checkout-wide deposit option.
-	 *
-	 * Product- and category-scoped plans matching items in the current cart take
-	 * precedence over the store-wide (all-scope) default, so a specific rule
-	 * (e.g. fixed deposit on one category) is honoured at checkout instead of
-	 * silently falling back to the legacy global percentage.
-	 *
-	 * @return array|false
-	 */
-	public static function get_checkout_plan() {
-		$specificity = array(
-			'products'   => 3,
-			'categories' => 2,
-			'all'        => 1,
-		);
-
-		$best      = false;
-		$best_rank = -1;
-
-		if ( function_exists( 'WC' ) && WC()->cart ) {
-			foreach ( WC()->cart->get_cart() as $cart_item ) {
-				$product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
-
-				if ( ! $product instanceof \WC_Product ) {
-					continue;
-				}
-
-				$plan = self::match_product_plan( $product );
-
-				if ( ! $plan || ! in_array( $plan['type'], array( 'fixed', 'percentage' ), true ) || '' === (string) $plan['amount'] ) {
-					continue;
-				}
-
-				$rank = ( $specificity[ $plan['scope'] ] * 1000000 ) + (int) $plan['priority'];
-
-				if ( $rank > $best_rank ) {
-					$best_rank = $rank;
-					$best      = $plan;
-				}
-			}
-		}
-
-		if ( $best ) {
-			return $best;
-		}
-
-		// No cart context (or no matching plan) — the store-wide default.
-		return self::get_store_default_plan();
 	}
 
 	/**
@@ -666,11 +595,6 @@ class PlanResolver {
 		$plan = self::match_product_plan( $product );
 		if ( $plan && in_array( $plan['type'], array( 'fixed', 'percentage' ), true ) && '' !== $plan['amount'] ) {
 			return array( $plan['type'], $plan['amount'] );
-		}
-
-		// No usable rule: no deposit, instead of the global default amount.
-		if ( ! self::use_legacy_fallback() ) {
-			return array( '', 0 );
 		}
 
 		$product_id     = $product->get_id();

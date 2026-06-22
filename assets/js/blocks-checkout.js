@@ -24,18 +24,6 @@
 	var el = wp.element.createElement;
 	var Fragment = wp.element.Fragment;
 	var __ = ( wp.i18n && wp.i18n.__ ) ? wp.i18n.__ : function ( s ) { return s; };
-	var sprintf = ( wp.i18n && wp.i18n.sprintf ) ? wp.i18n.sprintf : function ( fmt ) {
-		var argv = Array.prototype.slice.call( arguments, 1 );
-		var i = 0;
-		// `%%` is an escaped literal percent sign and must be collapsed, not left
-		// as-is, or strings such as "(50%%)" render with a doubled sign.
-		return String( fmt ).replace( /%%|%(\d+\$)?s/g, function ( match, position ) {
-			if ( '%%' === match ) {
-				return '%';
-			}
-			return position ? argv[ parseInt( position, 10 ) - 1 ] : argv[ i++ ];
-		} );
-	};
 	var decode = ( wp.htmlEntities && wp.htmlEntities.decodeEntities ) ? wp.htmlEntities.decodeEntities : function ( s ) { return s; };
 
 	if ( ! ExperimentalOrderMeta || ! extensionCartUpdate ) {
@@ -119,41 +107,9 @@
 			} );
 		};
 
-		// Show what the place-order button will actually charge. When shipping, tax
-		// and fees sit outside the deposit base they are added on top, so the
-		// headline figure is `due_today` rather than the bare deposit. `extras` is
-		// the server's rounded figure for that add-on, so it is the reliable signal
-		// here - comparing due_today against deposit_value would misfire on carts
-		// whose deposit lands on a half cent.
-		var hasExtras = Number( ext.extras ) > 0;
-		var depositAmount = txt( ext.due_today_html ) || txt( ext.deposit_value_html );
-
-		if ( 'percentage' === ext.type && ext.amount && ! hasExtras ) {
+		var depositAmount = txt( ext.deposit_value_html );
+		if ( 'percentage' === ext.type && ext.amount ) {
 			depositAmount += ' (' + ext.amount + '%)';
-		}
-
-		/* translators: %s: remaining balance amount */
-		var depositNote = sprintf( __( 'Remaining balance: %s', 'deposet' ), txt( ext.remaining_html ) );
-
-		if ( hasExtras ) {
-			var breakdown;
-
-			if ( 'percentage' === ext.type && ext.amount ) {
-				breakdown = sprintf(
-					/* translators: 1: deposit amount, 2: deposit percentage. */
-					__( 'Includes %1$s deposit (%2$s%%) plus shipping, tax & fees', 'deposet' ),
-					txt( ext.deposit_value_html ),
-					ext.amount
-				);
-			} else {
-				breakdown = sprintf(
-					/* translators: %s: deposit amount. */
-					__( 'Includes %s deposit plus shipping, tax & fees', 'deposet' ),
-					txt( ext.deposit_value_html )
-				);
-			}
-
-			depositNote = breakdown + ' \u2014 ' + depositNote;
 		}
 
 		return el(
@@ -166,7 +122,7 @@
 				onChoose: choose,
 				title: __( 'Pay Deposit', 'deposet' ),
 				amount: depositAmount,
-				note: depositNote,
+				note: __( 'Remaining balance:', 'deposet' ) + ' ' + txt( ext.remaining_html ),
 			} ),
 			el( Option, {
 				id: 'full',
@@ -216,11 +172,9 @@
 			el(
 				'span',
 				{ className: 'deposet-block__note' },
-				sprintf(
-					/* translators: %s: deposit amount due today. */
-					__( 'A deposit option is available at checkout. Pay %s now and the rest later.', 'deposet' ),
-					txt( ext.due_today_html ) || txt( ext.deposit_value_html )
-				)
+				__( 'A deposit option is available at checkout. Pay', 'deposet' ) +
+					' ' + txt( ext.deposit_value_html ) + ' ' +
+					__( 'now and the rest later.', 'deposet' )
 			)
 		);
 	}

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Deposits & Partial Payments for WooCommerce - Deposet 1.1.4\n"
+"Project-Id-Version: Deposits & Partial Payments for WooCommerce - Deposet 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/deposet\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-13T05:09:46+00:00\n"
+"POT-Creation-Date: 2026-06-22T19:37:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: deposet\n"
@@ -34,11 +34,11 @@ msgstr ""
 msgid "https://apselo.com"
 msgstr ""
 
-#: deposet.php:320
+#: deposet.php:299
 msgid "Deposet requires WooCommerce to be installed and active."
 msgstr ""
 
-#: deposet.php:332
+#: deposet.php:311
 #: includes/Admin/AdminMenu.php:42
 #: includes/Admin/AdminMenu.php:43
 msgid "Settings"
@@ -185,16 +185,16 @@ msgstr ""
 
 #: includes/Admin/CategoryDeposits.php:206
 #: includes/Admin/CategoryDeposits.php:241
-#: includes/Admin/PlansAdmin.php:681
-#: includes/Admin/PlansAdmin.php:759
+#: includes/Admin/PlansAdmin.php:680
+#: includes/Admin/PlansAdmin.php:758
 #: includes/Orders/RefundHandler.php:344
 msgid "Security check failed."
 msgstr ""
 
 #: includes/Admin/CategoryDeposits.php:210
 #: includes/Admin/CategoryDeposits.php:245
-#: includes/Admin/PlansAdmin.php:685
-#: includes/Admin/PlansAdmin.php:763
+#: includes/Admin/PlansAdmin.php:684
+#: includes/Admin/PlansAdmin.php:762
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -229,7 +229,7 @@ msgid "Payment method"
 msgstr ""
 
 #: includes/Admin/OrderDetailsMetaBox.php:79
-#: includes/Admin/PartialPaymentsListTable.php:86
+#: includes/Admin/PartialPaymentsListTable.php:78
 #: includes/Admin/PlansAdmin.php:416
 #: includes/Admin/PlansAdmin.php:461
 #: includes/Frontend/MyAccountHandler.php:54
@@ -240,85 +240,81 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: includes/Admin/OrderDetailsMetaBox.php:203
+#: includes/Admin/OrderDetailsMetaBox.php:200
 msgid "Deposit:"
 msgstr ""
 
-#: includes/Admin/OrderDetailsMetaBox.php:208
+#: includes/Admin/OrderDetailsMetaBox.php:205
 msgid "Remaining:"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:78
+#: includes/Admin/PartialPaymentsListTable.php:70
 #: includes/Orders/CustomOrderType.php:38
-#: includes/Orders/DeposetOrder.php:499
+#: includes/Orders/DeposetOrder.php:496
 msgid "Partial Payment"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:81
+#: includes/Admin/PartialPaymentsListTable.php:73
 msgid "Parent Order"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:89
+#: includes/Admin/PartialPaymentsListTable.php:81
 msgid "Total"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:92
+#: includes/Admin/PartialPaymentsListTable.php:84
 msgid "Date"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:165
-msgid "Error loading order data."
-msgstr ""
-
-#: includes/Admin/PartialPaymentsListTable.php:254
+#: includes/Admin/PartialPaymentsListTable.php:246
 msgid "Change status to processing"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:255
+#: includes/Admin/PartialPaymentsListTable.php:247
 msgid "Change status to completed"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:256
+#: includes/Admin/PartialPaymentsListTable.php:248
 msgid "Change status to pending"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:281
+#: includes/Admin/PartialPaymentsListTable.php:273
 msgid "Order status changed by bulk edit:"
 msgstr ""
 
 #. translators: %d: orders count
-#: includes/Admin/PartialPaymentsListTable.php:320
+#: includes/Admin/PartialPaymentsListTable.php:312
 msgid "%s order status changed."
 msgid_plural "%s order statuses changed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/PartialPaymentsListTable.php:340
+#: includes/Admin/PartialPaymentsListTable.php:332
 msgid "All dates"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:354
+#: includes/Admin/PartialPaymentsListTable.php:346
 #: includes/Admin/PlansAdmin.php:370
-#: includes/Frontend/CartHandler.php:304
-#: includes/Frontend/CheckoutHandler.php:498
-#: includes/Orders/PaymentSchedule.php:97
+#: includes/Frontend/CartHandler.php:297
+#: includes/Frontend/CheckoutHandler.php:511
+#: includes/Orders/PaymentSchedule.php:64
 msgid "Deposit"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:355
-#: includes/Frontend/CartHandler.php:200
+#: includes/Admin/PartialPaymentsListTable.php:347
+#: includes/Frontend/CartHandler.php:186
 msgid "Remaining"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:361
+#: includes/Admin/PartialPaymentsListTable.php:353
 msgid "All Payment Types"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:376
+#: includes/Admin/PartialPaymentsListTable.php:368
 msgid "All Statuses"
 msgstr ""
 
-#: includes/Admin/PartialPaymentsListTable.php:632
+#: includes/Admin/PartialPaymentsListTable.php:618
 msgid "All"
 msgstr ""
 
@@ -351,12 +347,10 @@ msgid "Remove"
 msgstr ""
 
 #: includes/Admin/PlansAdmin.php:94
-#: assets/js/admin.js:133
 msgid "Percentage (0–100)."
 msgstr ""
 
 #: includes/Admin/PlansAdmin.php:97
-#: assets/js/admin.js:136
 msgid "Fixed amount."
 msgstr ""
 
@@ -429,7 +423,7 @@ msgid "Default Selection"
 msgstr ""
 
 #: includes/Admin/PlansAdmin.php:371
-#: includes/Admin/Settings.php:293
+#: includes/Admin/Settings.php:204
 msgid "Full Payment"
 msgstr ""
 
@@ -515,7 +509,8 @@ msgstr ""
 
 #. translators: %d: number of installments
 #: includes/Admin/PlansAdmin.php:486
-#: includes/Frontend/CartHandler.php:185
+#: includes/Frontend/CartHandler.php:175
+#: includes/Frontend/CartHandler.php:176
 msgid "%d installment"
 msgid_plural "%d installments"
 msgstr[0] ""
@@ -634,134 +629,91 @@ msgstr ""
 msgid "View all rules"
 msgstr ""
 
-#: includes/Admin/Settings.php:87
+#: includes/Admin/Settings.php:79
 msgid "General Settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:95
+#: includes/Admin/Settings.php:87
 msgid "Deposit Settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:103
+#: includes/Admin/Settings.php:95
 msgid "Payment Settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:119
+#: includes/Admin/Settings.php:110
 msgid "Enable Deposits"
 msgstr ""
 
-#: includes/Admin/Settings.php:120
+#: includes/Admin/Settings.php:111
 msgid "Require Login"
 msgstr ""
 
-#: includes/Admin/Settings.php:139
+#: includes/Admin/Settings.php:130
 msgid "Disable for User Roles"
 msgstr ""
 
-#: includes/Admin/Settings.php:153
+#: includes/Admin/Settings.php:144
 msgid "Deposit Display Location"
 msgstr ""
 
-#: includes/Admin/Settings.php:169
+#: includes/Admin/Settings.php:160
 msgid "Product page & Checkout page"
 msgstr ""
 
-#: includes/Admin/Settings.php:170
+#: includes/Admin/Settings.php:161
 msgid "Product page only"
 msgstr ""
 
-#: includes/Admin/Settings.php:171
+#: includes/Admin/Settings.php:162
 msgid "Checkout page only"
 msgstr ""
 
-#: includes/Admin/Settings.php:182
-msgid "Choose where shoppers can opt into deposits. This applies to all plans, including product- and category-specific ones."
+#: includes/Admin/Settings.php:173
+msgid "Choose where shoppers can opt into the store-wide default deposit. Product- and category-specific plans always appear on the product page."
 msgstr ""
 
-#: includes/Admin/Settings.php:204
-msgid "Deposit Calculation Base"
-msgstr ""
-
-#: includes/Admin/Settings.php:220
-msgid "Product subtotal only - shipping, tax & fees charged in full upfront"
-msgstr ""
-
-#: includes/Admin/Settings.php:221
-msgid "Full order total - shipping, tax & fees included in the deposit"
-msgstr ""
-
-#: includes/Admin/Settings.php:232
-msgid "Which amount the checkout deposit percentage (or fixed amount) is calculated from."
-msgstr ""
-
-#: includes/Admin/Settings.php:235
-msgid "Example:"
-msgstr ""
-
-#. translators: 1: product subtotal, 2: shipping cost.
-#: includes/Admin/Settings.php:239
-msgid "a cart with %1$s of products plus %2$s shipping, on a 50%% deposit."
-msgstr ""
-
-#. translators: %s: amount charged at checkout.
-#: includes/Admin/Settings.php:248
-msgid "Product subtotal only: %s due now."
-msgstr ""
-
-#. translators: %s: amount charged at checkout.
-#: includes/Admin/Settings.php:256
-msgid "Full order total: %s due now."
-msgstr ""
-
-#: includes/Admin/Settings.php:262
-msgid "Applies to the checkout-wide deposit option and to per-product deposit rules. Per-product rules still work out the deposit from the product price; on \"Full order total\" they defer the same share of shipping, tax and fees alongside it."
-msgstr ""
-
-#: includes/Admin/Settings.php:285
+#: includes/Admin/Settings.php:196
 msgid "Reduce Stock On"
 msgstr ""
 
-#: includes/Admin/Settings.php:292
+#: includes/Admin/Settings.php:203
 msgid "Deposit Payment"
 msgstr ""
 
-#: includes/Admin/Settings.php:302
+#: includes/Admin/Settings.php:213
 msgid "Disable Specific Payment Gateways"
 msgstr ""
 
-#: includes/Admin/Settings.php:317
+#: includes/Admin/Settings.php:228
 msgid "Configure general deposit settings."
 msgstr ""
 
-#: includes/Admin/Settings.php:322
+#: includes/Admin/Settings.php:233
 msgid "Deposit amounts, types, force-deposit and default selection are now managed per Deposit Rule."
 msgstr ""
 
-#: includes/Admin/Settings.php:323
+#: includes/Admin/Settings.php:234
 msgid "Manage Deposit Rules →"
 msgstr ""
 
-#: includes/Admin/Settings.php:324
-msgid "The setting below controls which amount those deposits are calculated from."
-msgstr ""
-
-#: includes/Admin/Settings.php:328
+#: includes/Admin/Settings.php:238
 msgid "Configure payment and order settings."
 msgstr ""
 
-#: includes/Admin/Settings.php:389
+#: includes/Admin/Settings.php:299
 msgid "Selected:"
 msgstr ""
 
-#: includes/Admin/Settings.php:391
+#: includes/Admin/Settings.php:301
 msgid "items"
 msgstr ""
 
-#: includes/Admin/Settings.php:411
+#: includes/Admin/Settings.php:321
 msgid "Manage deposits, partial payments and checkout behavior for your store."
 msgstr ""
 
-#: includes/Admin/Settings.php:455
+#: includes/Admin/Settings.php:365
 msgid "Save Changes"
 msgstr ""
 
@@ -934,56 +886,44 @@ msgstr ""
 msgid "Please complete your payment by clicking the following link: {payment_link}"
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:177
+#: includes/Frontend/BlockSupport.php:180
 msgid "Whether a checkout deposit option is available."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:178
+#: includes/Frontend/BlockSupport.php:181
 msgid "Whether the cart contains product-level deposits."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:179
+#: includes/Frontend/BlockSupport.php:182
 msgid "Deposit type."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:180
+#: includes/Frontend/BlockSupport.php:183
 msgid "Configured deposit amount."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:181
+#: includes/Frontend/BlockSupport.php:184
 msgid "Calculated deposit value."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:182
-msgid "Amount charged today when paying a deposit."
-msgstr ""
-
-#: includes/Frontend/BlockSupport.php:183
-msgid "Shipping, tax and fees charged upfront on top of the deposit."
-msgstr ""
-
-#: includes/Frontend/BlockSupport.php:184
+#: includes/Frontend/BlockSupport.php:185
 msgid "Remaining balance."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:185
+#: includes/Frontend/BlockSupport.php:186
 msgid "Full order total."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:186
+#: includes/Frontend/BlockSupport.php:187
 msgid "Currently selected payment option."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:187
+#: includes/Frontend/BlockSupport.php:188
 msgid "Default payment option."
 msgstr ""
 
-#: includes/Frontend/BlockSupport.php:188
-msgid "Formatted deposit value."
-msgstr ""
-
 #: includes/Frontend/BlockSupport.php:189
-msgid "Formatted amount charged today."
+msgid "Formatted deposit value."
 msgstr ""
 
 #: includes/Frontend/BlockSupport.php:190
@@ -1002,96 +942,96 @@ msgstr ""
 msgid "Formatted future payment for product deposits."
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:167
+#: includes/Frontend/CartHandler.php:160
 msgid "Payment option"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:188
+#: includes/Frontend/CartHandler.php:173
 msgid "Payment plan"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:194
+#: includes/Frontend/CartHandler.php:180
 msgid "Due today"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:209
+#: includes/Frontend/CartHandler.php:195
 msgid "Deposit amount"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:215
+#: includes/Frontend/CartHandler.php:201
 msgid "Future payments"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:237
+#: includes/Frontend/CartHandler.php:224
 msgid "payable in deposit"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:310
+#: includes/Frontend/CartHandler.php:303
 #: includes/Orders/PartialPaymentHandler.php:88
-#: includes/Orders/PaymentSchedule.php:111
+#: includes/Orders/PaymentSchedule.php:78
 msgid "Remaining Balance"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:317
-#: assets/js/blocks-checkout.js:198
+#: includes/Frontend/CartHandler.php:310
+#: assets/js/blocks-checkout.js:154
 msgid "Due Today"
 msgstr ""
 
-#: includes/Frontend/CartHandler.php:318
-#: assets/js/blocks-checkout.js:199
+#: includes/Frontend/CartHandler.php:311
+#: assets/js/blocks-checkout.js:155
 msgid "Future Payments"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:247
+#: includes/Frontend/CheckoutHandler.php:249
 msgid "Checkout"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:247
+#: includes/Frontend/CheckoutHandler.php:249
 msgid "Product"
 msgstr ""
 
 #. translators: 1: Deposit type, 2: Deposit amount, 3: Remaining amount
-#: includes/Frontend/CheckoutHandler.php:251
+#: includes/Frontend/CheckoutHandler.php:253
 msgid "%1$s deposit payment received: %2$s. Remaining balance: %3$s"
 msgstr ""
 
 #. translators: %s: error message
-#: includes/Frontend/CheckoutHandler.php:262
+#: includes/Frontend/CheckoutHandler.php:264
 msgid "Deposet: Error processing deposit - %s"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/Frontend/CheckoutHandler.php:341
-#: includes/Orders/DeposetOrder.php:507
+#: includes/Frontend/CheckoutHandler.php:343
+#: includes/Orders/DeposetOrder.php:504
 msgid "Deposit Payment for order %s"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/Frontend/CheckoutHandler.php:344
-#: includes/Orders/DeposetOrder.php:510
+#: includes/Frontend/CheckoutHandler.php:346
+#: includes/Orders/DeposetOrder.php:507
 msgid "Remaining Payment for order %s"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:346
+#: includes/Frontend/CheckoutHandler.php:348
 msgid "Installment Payment"
 msgstr ""
 
 #. translators: 1: installment label, 2: order number
-#: includes/Frontend/CheckoutHandler.php:348
+#: includes/Frontend/CheckoutHandler.php:350
 msgid "%1$s for order %2$s"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/Frontend/CheckoutHandler.php:351
-#: includes/Orders/DeposetOrder.php:513
+#: includes/Frontend/CheckoutHandler.php:353
+#: includes/Orders/DeposetOrder.php:510
 msgid "Partial Payment for order %s"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:453
+#: includes/Frontend/CheckoutHandler.php:466
 msgid "Deposit amount:"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:457
+#: includes/Frontend/CheckoutHandler.php:470
 msgid "Future payment:"
 msgstr ""
 
@@ -1116,81 +1056,81 @@ msgid "Pay"
 msgstr ""
 
 #: includes/Frontend/MyAccountHandler.php:103
-#: includes/Orders/PaymentSchedule.php:481
+#: includes/Orders/PaymentSchedule.php:468
 msgid "Completed"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:125
+#: includes/Helpers/Utilities.php:117
 #: includes/Orders/CustomOrderType.php:101
 msgid "Partially Paid"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:126
+#: includes/Helpers/Utilities.php:118
 msgid "Fully Paid"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:127
+#: includes/Helpers/Utilities.php:119
 msgid "Pending"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:128
+#: includes/Helpers/Utilities.php:120
 msgid "Refunded"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:175
+#: includes/Helpers/Utilities.php:167
 msgid "Apselo Plugins"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:176
+#: includes/Helpers/Utilities.php:168
 msgid "Explore our full suite of WooCommerce & WordPress tools."
 msgstr ""
 
-#: includes/Helpers/Utilities.php:181
+#: includes/Helpers/Utilities.php:173
 msgid "Premium Add-ons"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:182
+#: includes/Helpers/Utilities.php:174
 msgid "Unlock advanced payment plans and automation."
 msgstr ""
 
-#: includes/Helpers/Utilities.php:190
+#: includes/Helpers/Utilities.php:182
 msgid "Documentation"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:195
+#: includes/Helpers/Utilities.php:187
 msgid "Get Support"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:200
+#: includes/Helpers/Utilities.php:192
 msgid "Request a Feature"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:205
+#: includes/Helpers/Utilities.php:197
 msgid "Rate Us ★★★★★"
 msgstr ""
 
 #. translators: %s: company name.
-#: includes/Helpers/Utilities.php:221
+#: includes/Helpers/Utilities.php:213
 msgid "by %s"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:227
+#: includes/Helpers/Utilities.php:219
 msgid "Deposet is built and maintained by Apselo - helping thousands of stores accept deposits and partial payments with confidence."
 msgstr ""
 
-#: includes/Helpers/Utilities.php:230
+#: includes/Helpers/Utilities.php:222
 msgid "Visit Apselo"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:239
+#: includes/Helpers/Utilities.php:231
 msgid "Help & Support"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:258
+#: includes/Helpers/Utilities.php:250
 msgid "More from Apselo"
 msgstr ""
 
-#: includes/Helpers/Utilities.php:276
+#: includes/Helpers/Utilities.php:268
 msgid "Secure, GDPR-friendly and built to WordPress coding standards."
 msgstr ""
 
@@ -1245,9 +1185,10 @@ msgid_plural "Partially Paid <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: payment number
-#: includes/Orders/DeposetOrder.php:464
-#: includes/Orders/DeposetOrder.php:476
+#. translators: %s: payment ID
+#. translators: %s: order number
+#: includes/Orders/DeposetOrder.php:461
+#: includes/Orders/DeposetOrder.php:473
 msgid "Payment #%s details"
 msgstr ""
 
@@ -1276,47 +1217,46 @@ msgid "No"
 msgstr ""
 
 #. translators: %d: total installments
-#: includes/Orders/PaymentSchedule.php:175
+#: includes/Orders/PaymentSchedule.php:142
 msgid "Installment 1 of %d"
 msgstr ""
 
 #. translators: 1: installment number, 2: total installments
-#: includes/Orders/PaymentSchedule.php:216
+#: includes/Orders/PaymentSchedule.php:183
 msgid "Installment %1$d of %2$d"
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:453
+#: includes/Orders/PaymentSchedule.php:343
+msgid "Partial payment orders created. Order status set to Partially Paid."
+msgstr ""
+
+#: includes/Orders/PaymentSchedule.php:440
 msgid "No partial payments created yet. Order status set to Pending."
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:481
+#: includes/Orders/PaymentSchedule.php:468
 msgid "Processing"
 msgstr ""
 
 #. translators: %s: Order status
-#: includes/Orders/PaymentSchedule.php:485
+#: includes/Orders/PaymentSchedule.php:472
 msgid "All partial payments completed. Order status set to %s (WooCommerce default behavior)."
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:496
+#: includes/Orders/PaymentSchedule.php:483
 msgid "Partial payments received. Order status set to Partially Paid."
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:501
+#: includes/Orders/PaymentSchedule.php:488
 msgid "No partial payments received yet. Order status set to Pending."
 msgstr ""
 
-#. translators: %s: deposit amount
-#: includes/Orders/PaymentSchedule.php:664
-msgid "Deposit payment of %s confirmed. Deposit payment order marked as Completed."
-msgstr ""
-
 #. translators: 1: Payment type, 2: Amount
-#: includes/Orders/PaymentSchedule.php:689
+#: includes/Orders/PaymentSchedule.php:601
 msgid "%1$s payment completed: %2$s"
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:908
+#: includes/Orders/PaymentSchedule.php:820
 msgid "Order converted to Partially Paid due to pending partial payments."
 msgstr ""
 
@@ -1377,83 +1317,52 @@ msgstr ""
 msgid "Refund processed successfully."
 msgstr ""
 
-#: templates/checkout-deposit-options.php:22
-#: templates/product-deposit-options.php:27
-#: assets/js/blocks-checkout.js:162
+#: templates/checkout-deposit-options.php:15
+#: templates/product-deposit-options.php:21
+#: assets/js/blocks-checkout.js:118
 msgid "Payment Options"
 msgstr ""
 
-#: templates/checkout-deposit-options.php:37
-#: templates/product-deposit-options.php:41
-#: assets/js/blocks-checkout.js:167
+#: templates/checkout-deposit-options.php:30
+#: templates/product-deposit-options.php:35
+#: assets/js/blocks-checkout.js:123
 msgid "Pay Deposit"
 msgstr ""
 
-#. translators: 1: deposit amount, 2: deposit percentage, 3: shipping/tax/fees amount
-#: templates/checkout-deposit-options.php:54
-msgid "Includes %1$s deposit (%2$s%%) + %3$s shipping, tax & fees"
-msgstr ""
-
-#. translators: 1: deposit amount, 2: shipping/tax/fees amount
-#: templates/checkout-deposit-options.php:62
-msgid "Includes %1$s deposit + %2$s shipping, tax & fees"
-msgstr ""
-
 #. translators: %s: remaining balance amount
-#: templates/checkout-deposit-options.php:75
-#: templates/product-deposit-options.php:83
-#: assets/js/blocks-checkout.js:136
+#: templates/checkout-deposit-options.php:45
+#: templates/product-deposit-options.php:77
 msgid "Remaining balance: %s"
 msgstr ""
 
-#: templates/checkout-deposit-options.php:93
-#: templates/product-deposit-options.php:104
-#: assets/js/blocks-checkout.js:175
+#: templates/checkout-deposit-options.php:63
+#: templates/product-deposit-options.php:98
+#: assets/js/blocks-checkout.js:131
 msgid "Pay Full Amount"
 msgstr ""
 
 #. translators: %d: number of installments
-#: templates/product-deposit-options.php:39
+#: templates/product-deposit-options.php:33
 msgid "Pay in %d installments"
 msgstr ""
 
-#: templates/product-deposit-options.php:64
+#: templates/product-deposit-options.php:58
 msgid "due today"
 msgstr ""
 
 #. translators: 1: number of remaining payments, 2: remaining total
-#: templates/product-deposit-options.php:76
+#: templates/product-deposit-options.php:70
 msgid "Then %1$d payments totaling %2$s"
 msgstr ""
 
-#: assets/js/admin.js:83
-#: assets/js/admin.js:117
-msgid "Percentage deposit cannot exceed 100%."
+#: assets/js/blocks-checkout.js:125
+msgid "Remaining balance:"
 msgstr ""
 
-#: assets/js/admin.js:88
-msgid "Deposit amount cannot be negative."
+#: assets/js/blocks-checkout.js:175
+msgid "A deposit option is available at checkout. Pay"
 msgstr ""
 
-#: assets/js/admin.js:105
-msgid "Please select a category."
-msgstr ""
-
-#: assets/js/admin.js:111
-msgid "Please enter a valid deposit amount."
-msgstr ""
-
-#. translators: 1: deposit amount, 2: deposit percentage.
-#: assets/js/blocks-checkout.js:144
-msgid "Includes %1$s deposit (%2$s%%) plus shipping, tax & fees"
-msgstr ""
-
-#. translators: %s: deposit amount.
-#: assets/js/blocks-checkout.js:151
-msgid "Includes %s deposit plus shipping, tax & fees"
-msgstr ""
-
-#. translators: %s: deposit amount due today.
-#: assets/js/blocks-checkout.js:221
-msgid "A deposit option is available at checkout. Pay %s now and the rest later."
+#: assets/js/blocks-checkout.js:177
+msgid "now and the rest later."
 msgstr ""

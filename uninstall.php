@@ -36,7 +36,6 @@ function deposet_run_uninstall() {
 		'deposet_type',
 		'deposet_amount',
 		'deposet_default_selection',
-		'deposet_deposit_base',
 		'deposet_stock_reduce',
 		'deposet_disabled_gateways',
 		'deposet_category_rules',

@@ -460,7 +460,7 @@ class DeposetOrder extends \WC_Order {
 		$parent_order = wc_get_order( $parent_id );
 		
 		if ( ! $parent_order ) {
-			/* translators: %s: payment number */
+			/* translators: %s: payment ID */
 			return sprintf( __( 'Payment #%s details', 'deposet' ), esc_html( $this->get_id() ) );
 		}
 		
@@ -472,7 +472,7 @@ class DeposetOrder extends \WC_Order {
 			$customer_name = $parent_order->get_billing_email();
 		}
 		
-		/* translators: %s: payment number */
+		/* translators: %s: order number */
 		$title = sprintf( __( 'Payment #%s details', 'deposet' ), $order_number );
 		
 		/**

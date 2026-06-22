@@ -7,9 +7,6 @@
 (function($) {
 	'use strict';
 
-	// Fall back to the raw string when wp-i18n is unavailable.
-	var __ = ( window.wp && window.wp.i18n && window.wp.i18n.__ ) ? window.wp.i18n.__ : function ( s ) { return s; };
-
 	/**
 	 * Deposet Admin Handler
 	 */
@@ -80,12 +77,12 @@
 				var amount = parseFloat($(this).val());
 				
 				if (type === 'percentage' && amount > 100) {
-					alert( __( 'Percentage deposit cannot exceed 100%.', 'deposet' ) );
+					alert('Percentage deposit cannot exceed 100%');
 					$(this).val('100');
 				}
 				
 				if (amount < 0) {
-					alert( __( 'Deposit amount cannot be negative.', 'deposet' ) );
+					alert('Deposit amount cannot be negative');
 					$(this).val('0');
 				}
 			});
@@ -102,19 +99,19 @@
 				var depositAmount = $('#deposit_amount').val();
 				
 				if (!categoryId) {
-					alert( __( 'Please select a category.', 'deposet' ) );
+					alert('Please select a category');
 					e.preventDefault();
 					return false;
 				}
 				
 				if (!depositAmount || parseFloat(depositAmount) <= 0) {
-					alert( __( 'Please enter a valid deposit amount.', 'deposet' ) );
+					alert('Please enter a valid deposit amount');
 					e.preventDefault();
 					return false;
 				}
 				
 				if (depositType === 'percentage' && parseFloat(depositAmount) > 100) {
-					alert( __( 'Percentage deposit cannot exceed 100%.', 'deposet' ) );
+					alert('Percentage deposit cannot exceed 100%');
 					e.preventDefault();
 					return false;
 				}
@@ -130,10 +127,10 @@
 				
 				if (type === 'percentage') {
 					$amountField.attr('max', '100');
-					$description.text( __( 'Percentage (0–100).', 'deposet' ) );
+					$description.text('Enter percentage (0-100)');
 				} else {
 					$amountField.removeAttr('max');
-					$description.text( __( 'Fixed amount.', 'deposet' ) );
+					$description.text('Enter fixed amount');
 				}
 			});
 		}
