@@ -170,7 +170,7 @@ class Settings {
 			<?php endforeach; ?>
 		</select>
 		<p class="description">
-			<?php esc_html_e( 'Choose where shoppers can opt into the store-wide default deposit. Product- and category-specific plans always appear on the product page.', 'deposet' ); ?>
+			<?php esc_html_e( 'Choose where shoppers can opt into deposits. This applies to all plans, including product- and category-specific ones.', 'deposet' ); ?>
 		</p>
 		<?php
 	}

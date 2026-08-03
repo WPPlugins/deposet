@@ -4,7 +4,7 @@ Tags: deposits, partial payments, payment plans, installments, down payment
 Requires at least: 5.4
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 WC requires at least: 5.0
 WC tested up to: 10.2
 License: GPLv2 or later
@@ -134,6 +134,10 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 
 == Changelog ==
 
+= 1.1.1 =
+* Fix: Deposit rules scoped to specific products or categories now calculate correctly at checkout. Previously the checkout deposit ignored them and fell back to the store default percentage, so a fixed amount deposit could be charged as a percentage.
+* Fix: The Deposit Display Location setting now applies to all deposit rules, including product and category specific ones. Choosing Checkout page only no longer shows the deposit options on the product page.
+
 = 1.1.0 =
 * New: Deposit Rules engine. Manage all deposits, partial payments, and payment plans from one screen, with rules scoped to all products, specific categories, or specific products.
 * New: Installment payment plans with a custom payment schedule. Set the amount due today and split the balance over days, weeks, or months.
@@ -155,6 +159,9 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes checkout deposit calculation for rules scoped to specific products or categories, and makes the Deposit Display Location setting apply to all rules. Recommended update.
 
 = 1.1.0 =
 Adds the new Deposit Rules engine, installment payment plans, multiple plans per product, and full WooCommerce block cart and checkout support. Recommended update.

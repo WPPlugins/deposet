@@ -59,16 +59,16 @@ class PlanResolver {
 			}
 		}
 
-		// A product- or category-specific deposit is explicit merchant intent and
-		// always shows on the product page, regardless of the display-location setting.
-		if ( self::has_specific_product_deposit( $product ) ) {
-			return true;
-		}
-
-		// Otherwise only the store-wide default applies — respect where the merchant
-		// chose to surface it (product page / checkout / both).
+		// The display-location setting governs every deposit shown on the product
+		// page. When set to checkout-only nothing renders here — product- and
+		// category-specific plans are picked up by the checkout deposit option.
 		if ( ! self::product_display_enabled() ) {
 			return false;
+		}
+
+		// A product- or category-specific deposit is explicit merchant intent.
+		if ( self::has_specific_product_deposit( $product ) ) {
+			return true;
 		}
 
 		$product_id     = $product->get_id();
@@ -92,8 +92,8 @@ class PlanResolver {
 	 *
 	 * This is distinct from the store-wide default deposit: specific deposits are
 	 * explicit merchant intent (a plan scoped to this product/category, or a legacy
-	 * per-product override / category rule) and therefore always appear on the
-	 * product page, independent of the "deposit display location" setting.
+	 * per-product override / category rule). Where they surface is still governed
+	 * by the "deposit display location" setting.
 	 *
 	 * @param \WC_Product $product Product object.
 	 * @return bool
@@ -532,7 +532,7 @@ class PlanResolver {
 	 * @return array|false
 	 */
 	public static function for_checkout_total( $total ) {
-		$plan = self::get_store_default_plan();
+		$plan = self::get_checkout_plan();
 
 		if ( $plan && in_array( $plan['type'], array( 'fixed', 'percentage' ), true ) && '' !== (string) $plan['amount'] ) {
 			$deposit_type   = $plan['type'];
@@ -544,6 +544,57 @@ class PlanResolver {
 		}
 
 		return Utilities::calculate_checkout_deposit( $total, $deposit_type, $deposit_amount );
+	}
+
+	/**
+	 * Best plan for the checkout-wide deposit option.
+	 *
+	 * Product- and category-scoped plans matching items in the current cart take
+	 * precedence over the store-wide (all-scope) default, so a specific rule
+	 * (e.g. fixed deposit on one category) is honoured at checkout instead of
+	 * silently falling back to the legacy global percentage.
+	 *
+	 * @return array|false
+	 */
+	public static function get_checkout_plan() {
+		$specificity = array(
+			'products'   => 3,
+			'categories' => 2,
+			'all'        => 1,
+		);
+
+		$best      = false;
+		$best_rank = -1;
+
+		if ( function_exists( 'WC' ) && WC()->cart ) {
+			foreach ( WC()->cart->get_cart() as $cart_item ) {
+				$product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
+
+				if ( ! $product instanceof \WC_Product ) {
+					continue;
+				}
+
+				$plan = self::match_product_plan( $product );
+
+				if ( ! $plan || ! in_array( $plan['type'], array( 'fixed', 'percentage' ), true ) || '' === (string) $plan['amount'] ) {
+					continue;
+				}
+
+				$rank = ( $specificity[ $plan['scope'] ] * 1000000 ) + (int) $plan['priority'];
+
+				if ( $rank > $best_rank ) {
+					$best_rank = $rank;
+					$best      = $plan;
+				}
+			}
+		}
+
+		if ( $best ) {
+			return $best;
+		}
+
+		// No cart context (or no matching plan) — the store-wide default.
+		return self::get_store_default_plan();
 	}
 
 	/**
