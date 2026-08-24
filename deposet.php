@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Deposits & Partial Payments for WooCommerce - Deposet
  * Description: Enable deposits and partial payments for WooCommerce products with flexible payment plans.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: apselo
  * Author URI: https://apselo.com
  * Text Domain: deposet
@@ -19,7 +19,7 @@ namespace Deposet;
 defined( 'ABSPATH' ) || exit;
 
 // Define plugin constants.
-define( 'DEPOSET_VERSION', '1.1.1' );
+define( 'DEPOSET_VERSION', '1.1.2' );
 define( 'DEPOSET_PLUGIN_FILE', __FILE__ );
 define( 'DEPOSET_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEPOSET_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -65,9 +65,29 @@ final class DeposetPlugin {
 	 * Initialize hooks.
 	 */
 	private function init_hooks() {
+		// Translations must be registered on `init` (never earlier) so WordPress
+		// 6.7+ does not fall back to just-in-time loading. Priority 0 keeps it
+		// ahead of everything else this plugin hooks onto `init`.
+		add_action( 'init', array( $this, 'load_textdomain' ), 0 );
 		add_action( 'plugins_loaded', array( $this, 'check_dependencies' ) );
 		register_activation_hook( DEPOSET_PLUGIN_FILE, array( $this, 'activate' ) );
 		register_deactivation_hook( DEPOSET_PLUGIN_FILE, array( $this, 'deactivate' ) );
+	}
+
+	/**
+	 * Load the plugin text domain.
+	 *
+	 * Without this, translations shipped inside the plugin's own `/languages`
+	 * folder — which is where Loco Translate's "Author" location writes them —
+	 * are never registered, so only files under wp-content/languages/plugins/
+	 * would ever load.
+	 */
+	public function load_textdomain() {
+		load_plugin_textdomain(
+			'deposet',
+			false,
+			dirname( DEPOSET_PLUGIN_BASENAME ) . '/languages'
+		);
 	}
 
 	/**

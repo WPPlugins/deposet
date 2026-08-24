@@ -42,9 +42,17 @@ class Settings {
 		wp_enqueue_script(
 			'deposet-admin',
 			DEPOSET_PLUGIN_URL . 'assets/js/admin.js',
-			array( 'jquery' ),
+			array( 'jquery', 'wp-i18n' ),
 			DEPOSET_VERSION,
 			true
+		);
+
+		// Register the JSON translations so the validation messages inside
+		// admin.js are localised too.
+		wp_set_script_translations(
+			'deposet-admin',
+			'deposet',
+			DEPOSET_PLUGIN_DIR . 'languages'
 		);
 
 		// Add inline script for multiselect functionality

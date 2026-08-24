@@ -24,6 +24,13 @@
 	var el = wp.element.createElement;
 	var Fragment = wp.element.Fragment;
 	var __ = ( wp.i18n && wp.i18n.__ ) ? wp.i18n.__ : function ( s ) { return s; };
+	var sprintf = ( wp.i18n && wp.i18n.sprintf ) ? wp.i18n.sprintf : function ( fmt ) {
+		var argv = Array.prototype.slice.call( arguments, 1 );
+		var i = 0;
+		return String( fmt ).replace( /%(\d+\$)?s/g, function ( match, position ) {
+			return position ? argv[ parseInt( position, 10 ) - 1 ] : argv[ i++ ];
+		} );
+	};
 	var decode = ( wp.htmlEntities && wp.htmlEntities.decodeEntities ) ? wp.htmlEntities.decodeEntities : function ( s ) { return s; };
 
 	if ( ! ExperimentalOrderMeta || ! extensionCartUpdate ) {
@@ -122,7 +129,8 @@
 				onChoose: choose,
 				title: __( 'Pay Deposit', 'deposet' ),
 				amount: depositAmount,
-				note: __( 'Remaining balance:', 'deposet' ) + ' ' + txt( ext.remaining_html ),
+				/* translators: %s: remaining balance amount */
+				note: sprintf( __( 'Remaining balance: %s', 'deposet' ), txt( ext.remaining_html ) ),
 			} ),
 			el( Option, {
 				id: 'full',
@@ -172,9 +180,11 @@
 			el(
 				'span',
 				{ className: 'deposet-block__note' },
-				__( 'A deposit option is available at checkout. Pay', 'deposet' ) +
-					' ' + txt( ext.deposit_value_html ) + ' ' +
-					__( 'now and the rest later.', 'deposet' )
+				sprintf(
+					/* translators: %s: deposit amount due today. */
+					__( 'A deposit option is available at checkout. Pay %s now and the rest later.', 'deposet' ),
+					txt( ext.deposit_value_html )
+				)
 			)
 		);
 	}

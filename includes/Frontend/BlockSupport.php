@@ -291,6 +291,17 @@ class BlockSupport {
 			true
 		);
 
+		// Register the JSON translations for the block script. Without this the
+		// strings inside blocks-checkout.js stay in English on the Cart and
+		// Checkout blocks even when the .po/.mo files are fully translated.
+		// The plugin's own /languages folder is checked first (Loco Translate's
+		// "Author" location); WordPress falls back to wp-content/languages/plugins/.
+		wp_set_script_translations(
+			'deposet-blocks',
+			'deposet',
+			DEPOSET_PLUGIN_DIR . 'languages'
+		);
+
 		wp_localize_script(
 			'deposet-blocks',
 			'deposetBlocks',

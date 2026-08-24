@@ -162,7 +162,7 @@ class PartialPaymentsListTable {
 					break;
 			}
 		} catch ( Exception $e ) {
-			echo 'Error loading order data';
+			echo esc_html__( 'Error loading order data.', 'deposet' );
 		}
 	}
 

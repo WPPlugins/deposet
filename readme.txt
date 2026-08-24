@@ -2,9 +2,9 @@
 Contributors: apselo
 Tags: deposits, partial payments, payment plans, installments, down payment
 Requires at least: 5.4
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 WC requires at least: 5.0
 WC tested up to: 10.2
 License: GPLv2 or later
@@ -134,6 +134,12 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 
 == Changelog ==
 
+= 1.1.2 =
+* Fix: Plugin text in the cart and checkout, including the block based checkout, now respects translations. The JavaScript strings were never loading their translation files, so they stayed in English even when the language pack was fully translated.
+* Fix: Translations placed in the plugin's own languages folder, which is the default Author location in Loco Translate, are now loaded. Previously only files in wp-content/languages/plugins were picked up.
+* Fix: Validation messages on the Deposit Rules and settings screens are now translatable.
+* Tweak: The deposit note in the block cart is now a single translatable sentence, so translators can place the amount naturally in their own language.
+
 = 1.1.1 =
 * Fix: Deposit rules scoped to specific products or categories now calculate correctly at checkout. Previously the checkout deposit ignored them and fell back to the store default percentage, so a fixed amount deposit could be charged as a percentage.
 * Fix: The Deposit Display Location setting now applies to all deposit rules, including product and category specific ones. Choosing Checkout page only no longer shows the deposit options on the product page.
@@ -159,6 +165,9 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Fixes translations not applying in the cart and checkout, including the block based checkout. Recommended for all non English stores.
 
 = 1.1.1 =
 Fixes checkout deposit calculation for rules scoped to specific products or categories, and makes the Deposit Display Location setting apply to all rules. Recommended update.
