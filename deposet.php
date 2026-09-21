@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Deposits & Partial Payments for WooCommerce - Deposet
  * Description: Enable deposits and partial payments for WooCommerce products with flexible payment plans.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Author: apselo
  * Author URI: https://apselo.com
  * Text Domain: deposet
@@ -19,7 +19,7 @@ namespace Deposet;
 defined( 'ABSPATH' ) || exit;
 
 // Define plugin constants.
-define( 'DEPOSET_VERSION', '1.1.2' );
+define( 'DEPOSET_VERSION', '1.1.3' );
 define( 'DEPOSET_PLUGIN_FILE', __FILE__ );
 define( 'DEPOSET_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEPOSET_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -300,6 +300,7 @@ final class DeposetPlugin {
 			'deposet_amount'                => '50',
 			'deposet_default_selection'     => 'deposit',
 			'deposet_stock_reduce'          => 'deposit',
+			'deposet_deposit_base'          => 'subtotal',
 			'deposet_disabled_gateways'     => array(),
 		);
 

@@ -32,6 +32,7 @@ class CheckoutHandler {
 		// Checkout page deposit functionality
 		add_action( 'woocommerce_review_order_before_payment', array( $this, 'display_checkout_deposit_options' ), 10 );
 		add_action( 'woocommerce_checkout_update_order_meta', array( $this, 'save_checkout_deposit_meta' ), 10, 2 );
+		add_filter( 'woocommerce_calculated_total', array( Utilities::class, 'capture_full_order_total' ), 1, 2 );
 		add_filter( 'woocommerce_calculated_total', array( $this, 'apply_checkout_deposit_to_total' ), 100, 2 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_checkout_scripts' ) );
 	}
@@ -71,39 +72,19 @@ class CheckoutHandler {
 	 * @param array     $data Order data.
 	 */
 	public function modify_order_total_for_deposits( $order, $data ) {
-		$has_deposit = false;
-		$total_deposit_amount = 0;
-		$regular_amount = 0;
-
-		// Check if this is a checkout deposit order. Runs inside the WooCommerce
-		// checkout flow, which verifies its own nonce.
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce.
-		if ( isset( $_POST['deposet_checkout_option'] ) && 'deposit' === sanitize_text_field( wp_unslash( $_POST['deposet_checkout_option'] ) ) ) {
+		if ( Utilities::order_uses_checkout_deposit( $order ) ) {
 			$deposit_data = WC()->session->get( 'deposet_checkout_deposit_data' );
-			if ( $deposit_data ) {
-				$has_deposit = true;
-				$total_deposit_amount = $deposit_data['deposit_value'];
+
+			if ( ! $deposit_data ) {
+				return;
 			}
-		} else {
-			// Process product-based deposits
-			foreach ( $order->get_items() as $item ) {
-				if ( $item->get_meta( '_deposet_enabled' ) === 'yes' ) {
-					$has_deposit = true;
-					$deposit_value = $item->get_meta( '_deposet_deposit_value' );
-					$quantity = $item->get_quantity();
-					
-					// Calculate deposit amount for reference
-					$total_deposit_amount += $deposit_value * $quantity;
-				} else {
-					// Regular items - add full price
-					$regular_amount += $item->get_subtotal();
-				}
-			}
+		} elseif ( ! Utilities::order_has_product_deposit( $order ) ) {
+			return;
 		}
 
-		if ( $has_deposit ) {
-			$order->update_meta_data( '_deposet_deposit_amount', $total_deposit_amount );
-		}
+		// Whatever kind of deposit this is, the order total is the amount the
+		// gateway is about to charge, so that is what gets recorded.
+		$order->update_meta_data( '_deposet_deposit_amount', (float) $order->get_total() );
 	}
 
 	/**
@@ -192,7 +173,10 @@ class CheckoutHandler {
 				
 				if ( $deposit_data ) {
 					$has_deposit = true;
-					$total_deposit_paid = $deposit_data['deposit_value'];
+					// The order total charged now is `due_today`; recording that keeps
+					// the deposit sub-order and the "paid" figures in sync with the
+					// money actually taken.
+					$total_deposit_paid = isset( $deposit_data['due_today'] ) ? $deposit_data['due_today'] : $deposit_data['deposit_value'];
 					$total_remaining = $deposit_data['remaining'];
 					
 					// Store checkout deposit data in order meta
@@ -204,20 +188,32 @@ class CheckoutHandler {
 					WC()->session->__unset( 'deposet_checkout_option' );
 				}
 			} else {
-				// Process product-based deposits
+				// Process product-based deposits.
+				$deferred_products = 0;
+
 				foreach ( $order->get_items() as $item ) {
 					if ( $item->get_meta( '_deposet_enabled' ) === 'yes' ) {
-						$has_deposit = true;
-						$remaining = $item->get_meta( '_deposet_remaining' );
-						$deposit_value = $item->get_meta( '_deposet_deposit_value' );
-						$quantity = $item->get_quantity();
-						
-						$total_remaining += $remaining * $quantity;
-						$total_deposit_paid += $deposit_value * $quantity;
-					} else {
-						// Regular items - add full price to deposit paid
-						$total_deposit_paid += $item->get_subtotal();
+						$has_deposit        = true;
+						$deferred_products += (float) $item->get_meta( '_deposet_remaining' ) * $item->get_quantity();
 					}
+				}
+
+				if ( $has_deposit ) {
+					// The order total is what the gateway is charging right now, so
+					// the balance left over is simply the rest of the real bill.
+					$full_total         = Utilities::get_full_order_total( null, false );
+					$total_deposit_paid = (float) $order->get_total();
+
+					if ( $full_total > 0 && $full_total >= $total_deposit_paid ) {
+						$total_remaining = $full_total - $total_deposit_paid;
+					} else {
+						// No captured total to work from: fall back to the products'
+						// own remaining balances, as releases before 1.1.4 did.
+						$total_remaining = $deferred_products;
+					}
+
+					$decimals        = function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2;
+					$total_remaining = max( 0, round( $total_remaining, $decimals ) );
 				}
 			}
 
@@ -312,15 +308,13 @@ class CheckoutHandler {
 				$partial_payment = $payment_schedule->create_partial_payment_order( $order, $payment_data );
 				
 				if ( $partial_payment ) {
-					// Set initial status
+					// Every partial payment starts unpaid. This runs on
+					// woocommerce_checkout_order_processed, which fires *before* the
+					// gateway's process_payment(), so no money has been taken yet.
+					// The deposit is settled by PaymentSchedule::complete_deposit_sub_order()
+					// once the payment is actually confirmed.
 					$partial_payment->set_status( 'pending' );
 					$partial_payment->save();
-					
-					// For deposit payment, mark as paid since it's the current payment
-					if ( 'deposit' === $payment_data['type'] ) {
-						$partial_payment->set_status( 'completed' );
-						$partial_payment->save();
-					}
 				}
 			}
 		} catch ( Exception $e ) {
@@ -391,22 +385,7 @@ class CheckoutHandler {
 		// Check if checkout deposit is selected. Runs inside the WooCommerce
 		// checkout flow, which verifies its own nonce.
 		if ( ! $has_deposit ) {
-			$checkout_deposit_option = '';
-			// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce.
-			if ( isset( $_POST['post_data'] ) ) {
-				$post_data = array();
-				parse_str( sanitize_text_field( wp_unslash( $_POST['post_data'] ) ), $post_data );
-				$checkout_deposit_option = isset( $post_data['deposet_checkout_option'] ) ? sanitize_text_field( $post_data['deposet_checkout_option'] ) : '';
-			} elseif ( isset( $_POST['deposet_checkout_option'] ) ) {
-				$checkout_deposit_option = sanitize_text_field( wp_unslash( $_POST['deposet_checkout_option'] ) );
-			} else {
-				$checkout_deposit_option = WC()->session->get( 'deposet_checkout_option' );
-			}
-			// phpcs:enable WordPress.Security.NonceVerification.Missing
-
-			if ( 'deposit' === $checkout_deposit_option ) {
-				$has_deposit = true;
-			}
+			$has_deposit = Utilities::checkout_deposit_selected();
 		}
 
 		if ( ! $has_deposit ) {
@@ -541,33 +520,19 @@ class CheckoutHandler {
 			return;
 		}
 
-		// Check if cart already has product-based deposits
-		$has_product_deposit = false;
-		foreach ( WC()->cart->get_cart() as $cart_item ) {
-			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
-				$has_product_deposit = true;
-				break;
-			}
-		}
-
-		// Don't show checkout deposit if product deposits are already applied
-		if ( $has_product_deposit ) {
+		// Per-product deposits take precedence over the checkout-wide option.
+		if ( Utilities::cart_has_product_deposit( WC()->cart ) ) {
 			return;
 		}
 
-		// Calculate cart subtotal (product prices only, without tax/shipping)
-		$cart_subtotal = WC()->cart->get_subtotal();
-		$cart_subtotal_float = floatval( $cart_subtotal );
+		// Pre-select whatever is actually in force, so a reload keeps the shopper's
+		// own choice instead of snapping back to the store default.
+		$default_selection = Utilities::get_selected_checkout_option();
 
-		if ( $cart_subtotal_float <= 0 ) {
-			return;
-		}
-
-		// Default selection comes from the store-default plan (falls back to global).
-		$default_selection = \Deposet\Plans\PlanResolver::store_default_selection();
-
-		// Calculate deposit based on subtotal (total product price)
-		$deposit_data = \Deposet\Plans\PlanResolver::for_checkout_total( $cart_subtotal_float );
+		// Deposit figures + the amount actually charged today. The base (product
+		// subtotal or full order total) follows the "Deposit Calculation Base"
+		// setting.
+		$deposit_data = Utilities::get_checkout_deposit_context( WC()->cart );
 
 		if ( ! $deposit_data ) {
 			return;
@@ -592,22 +557,9 @@ class CheckoutHandler {
 	 * @param array $posted_data Posted data.
 	 */
 	public function save_checkout_deposit_meta( $order_id, $posted_data ) {
-		// Fired by woocommerce_checkout_update_order_meta, after WooCommerce has
-		// verified the checkout nonce.
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce.
-		if ( ! isset( $_POST['deposet_checkout_option'] ) ) {
-			return;
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- See note above.
-		$checkout_deposit_option = sanitize_text_field( wp_unslash( $_POST['deposet_checkout_option'] ) );
-
-		if ( 'deposit' !== $checkout_deposit_option ) {
-			return;
-		}
-
 		$order = wc_get_order( $order_id );
-		if ( ! $order ) {
+
+		if ( ! $order || ! Utilities::order_uses_checkout_deposit( $order ) ) {
 			return;
 		}
 
@@ -624,91 +576,34 @@ class CheckoutHandler {
 	 * @return float
 	 */
 	public function apply_checkout_deposit_to_total( $total, $cart ) {
-		// Check if checkout deposits are enabled
-		if ( ! \Deposet\Plans\PlanResolver::checkout_display_enabled() ) {
+		// Enabled, allowed for this shopper, no per-product deposits in the cart,
+		// and the deposit option is the one in force. The selection falls back to
+		// the store default, which is what the radio buttons render pre-selected.
+		if ( ! Utilities::checkout_deposit_selected( $cart ) ) {
 			return $total;
 		}
 
-		// Check if deposits are globally enabled
-		if ( get_option( 'deposet_enable' ) !== 'yes' ) {
-			return $total;
-		}
+		// `$total` is the authoritative full total at this point in the filter
+		// chain. Re-capture it so the display paths, which read the captured copy,
+		// work from exactly the figure the charge was derived from even if another
+		// plugin altered the total after our early capture ran.
+		Utilities::capture_full_order_total( $total, $cart );
 
-		// Check if checkout deposit option is selected. Runs inside the
-		// WooCommerce checkout/cart total calculation, which verifies its nonce.
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce.
-		if ( ! isset( $_POST['deposet_checkout_option'] ) && ! isset( $_POST['post_data'] ) ) {
-			// Try to get from session
-			$checkout_deposit_option = WC()->session->get( 'deposet_checkout_option' );
-			if ( ! $checkout_deposit_option ) {
-				return $total;
-			}
-		} else {
-			// Get from POST data
-			$post_data = array();
-			if ( isset( $_POST['post_data'] ) ) {
-				parse_str( sanitize_text_field( wp_unslash( $_POST['post_data'] ) ), $post_data );
-			} else {
-				$post_data = wp_unslash( $_POST );
-			}
-
-			$checkout_deposit_option = isset( $post_data['deposet_checkout_option'] ) ? sanitize_text_field( $post_data['deposet_checkout_option'] ) : '';
-			
-			// Save to session for AJAX updates
-			if ( $checkout_deposit_option ) {
-				WC()->session->set( 'deposet_checkout_option', $checkout_deposit_option );
-			}
-		}
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
-
-		if ( 'deposit' !== $checkout_deposit_option ) {
-			return $total;
-		}
-
-		// Check if cart already has product-based deposits
-		$has_product_deposit = false;
-		foreach ( $cart->get_cart() as $cart_item ) {
-			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
-				$has_product_deposit = true;
-				break;
-			}
-		}
-
-		// Don't apply checkout deposit if product deposits are already applied
-		if ( $has_product_deposit ) {
-			return $total;
-		}
-
-		// Get cart subtotal (product prices only, without tax/shipping)
-		$cart_subtotal = $cart->get_subtotal();
-		$cart_subtotal_float = floatval( $cart_subtotal );
-
-		if ( $cart_subtotal_float <= 0 ) {
-			return $total;
-		}
-
-		// Calculate deposit based on subtotal (total product price)
-		$deposit_data = \Deposet\Plans\PlanResolver::for_checkout_total( $cart_subtotal_float );
+		// Deposit figures for the current cart. `due_today` already accounts for
+		// the chosen calculation base: in 'subtotal' mode shipping/tax/fees are
+		// added in full on top of the deposit, in 'order_total' mode they are part
+		// of the amount the deposit percentage was taken from.
+		$deposit_data = Utilities::get_checkout_deposit_context( $cart, $total );
 
 		if ( ! $deposit_data ) {
 			return $total;
 		}
 
-		// Store deposit info in session (include full total for reference)
-		$deposit_data['full_total'] = $total; // Store original total for reference
+		// Store deposit info in session for order processing and display.
 		WC()->session->set( 'deposet_checkout_deposit_data', $deposit_data );
 
-		// Calculate tax and shipping if applicable
-		$tax_total = floatval( $cart->get_total_tax() );
-		$shipping_total = floatval( $cart->get_shipping_total() );
-		
-		// Deposit is calculated on subtotal only
-		// Tax and shipping are added in full (not proportional)
-		// This ensures customer pays full tax/shipping with deposit
-		$deposit_with_fees = $deposit_data['deposit_value'] + $tax_total + $shipping_total;
-		
-		// Return deposit amount + full tax + full shipping
-		return $deposit_with_fees;
+		// Charge exactly what the "Pay Deposit" option showed the shopper.
+		return $deposit_data['due_today'];
 	}
 
 	/**

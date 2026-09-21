@@ -4,7 +4,7 @@ Tags: deposits, partial payments, payment plans, installments, down payment
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 WC requires at least: 5.0
 WC tested up to: 10.2
 License: GPLv2 or later
@@ -38,6 +38,7 @@ Deposet works with both the **classic cart and checkout** and the new **WooComme
 * **Flexible scope** - Apply a deposit rule to all products, to specific categories, or to specific products, with exclude lists and priority for fine control.
 * **Store wide default deposit** - Set one default deposit that applies across your whole store.
 * **Deposit display location** - Show the deposit option on the product page, on the checkout page, or on both.
+* **Deposit calculation base** - Choose whether deposits are worked out from the product subtotal only, or from the full order total including shipping, tax, and fees.
 * **Force deposit** - Require a deposit and hide the full payment option when you want to guarantee a partial payment.
 * **Default selection** - Pre select deposit or full payment for the customer.
 * **Block cart and checkout support** - Deposit and installment options work in the WooCommerce block (Gutenberg) cart and checkout using the Store API, plus the classic cart and checkout.
@@ -130,9 +131,20 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 3. Deposit and payment plan options on the product page.
 4. Deposit and installment breakdown in the cart and checkout, including block based checkout.
 5. Customer payment schedule and remaining balance in My Account.
-6. General settings, including deposit display location and stock control.
+6. General settings, including deposit display location, deposit calculation base, and stock control.
 
 == Changelog ==
+
+= 1.1.3 =
+* New: "Deposit Calculation Base" setting (Deposet > Settings > Deposit Settings) controls whether deposits are calculated from the product subtotal only, or from the full order total including shipping, tax and fees. It applies to both the checkout-wide deposit option and per-product deposit rules. The default stays on product subtotal, so existing stores keep charging exactly what they charge today.
+* Fix: The checkout payment options showed amounts that did not match what was charged. "Pay Full Amount" showed the product subtotal instead of the real order total, and "Pay Deposit" showed only the deposit while the checkout took the deposit plus shipping and tax. Both now show the amount that will actually be taken, with a short breakdown when shipping and tax are charged upfront.
+* Fix: The "Due Today" row in the cart and checkout totals showed only the deposit, even though shipping and tax were being charged with it. On a 12 cart with 100 shipping and a 50 percent deposit it read 6 while the checkout charged 106. It now shows the amount actually taken, and is recalculated from the current cart so coupon and quantity changes are reflected as soon as the totals refresh.
+* Fix: Coupons were ignored when working out deposits. The checkout-wide deposit used the cart subtotal from before discounts, and per-product deposits were captured when the item was added to the cart and never rescaled, so on a 12 item with a 50 percent deposit and a 6 coupon the whole discounted 6 was deferred and nothing was left as a deposit. Deposits are now worked out after discounts.
+* Fix: The per-item "Deposit amount" and "Future payments" rows in the cart and checkout showed the figure for a single unit, so they did not move when the shopper changed the quantity. They now show the amount for the whole line, after discounts.
+* Fix: The Default Selection setting had no effect in the block checkout. "Pay Deposit" was shown pre-selected, but the order total stayed at the full amount and, if the shopper placed the order without clicking the option, no deposit was taken and no payment schedule was created. The selected option, the totals and the order are now all resolved the same way.
+* Fix: The deposit and remaining balance recorded on the order, and the deposit payment order created for it, now match the amount actually charged at checkout.
+* Fix: The deposit payment order is no longer marked Completed and Paid at checkout before the payment is actually received. It was being completed while the order was created, which is before the payment gateway runs, so offline gateways such as Direct Bank Transfer (BACS), Cheque, and Cash on Delivery recorded an unpaid deposit as paid. The deposit is now completed only when the gateway confirms the payment, or when the store owner moves the order to a paid status after confirming an offline transfer.
+* Fix: A new deposit order is no longer forced to Partially Paid with a paid date while it is still awaiting payment. The order status is now derived from the actual payment orders.
 
 = 1.1.2 =
 * Fix: Plugin text in the cart and checkout, including the block based checkout, now respects translations. The JavaScript strings were never loading their translation files, so they stayed in English even when the language pack was fully translated.
@@ -165,6 +177,9 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.3 =
+Adds a Deposit Calculation Base setting and corrects the amounts shown at checkout so they match what is actually charged; existing stores keep their current behaviour by default. Also fixes deposit payment orders being marked Completed and Paid before payment is received, which matters for Direct Bank Transfer, Cheque, and Cash on Delivery.
 
 = 1.1.2 =
 Fixes translations not applying in the cart and checkout, including the block based checkout. Recommended for all non English stores.

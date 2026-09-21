@@ -7,6 +7,8 @@
 
 namespace Deposet\Frontend;
 
+use Deposet\Helpers\Utilities;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -168,8 +170,13 @@ class CartHandler {
 			);
 		}
 
-		$deposit_value = $cart_item['deposet']['deposit_value'];
-		$remaining     = $cart_item['deposet']['remaining'];
+		// These are stored per unit and captured when the item was added, so scale
+		// them to the line the row sits on: by quantity, so the figures move when
+		// the shopper changes it, and by the line's discount, so coupons reach them.
+		$line_quantity  = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 1;
+		$discount_ratio = Utilities::get_line_discount_ratio( $cart_item );
+		$deposit_value  = (float) $cart_item['deposet']['deposit_value'] * $line_quantity * $discount_ratio;
+		$remaining      = (float) $cart_item['deposet']['remaining'] * $line_quantity * $discount_ratio;
 
 		if ( ! empty( $cart_item['deposet']['is_payment_plan'] ) ) {
 			$installments = (int) $cart_item['deposet']['installments'];
@@ -223,9 +230,8 @@ class CartHandler {
 	 */
 	public function display_cart_item_subtotal_with_deposit( $subtotal, $cart_item, $cart_item_key ) {
 		if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
-			$deposit_value = $cart_item['deposet']['deposit_value'];
 			$quantity = $cart_item['quantity'];
-			$total_deposit = $deposit_value * $quantity;
+			$total_deposit = (float) $cart_item['deposet']['deposit_value'] * $quantity * Utilities::get_line_discount_ratio( $cart_item );
 			
 			$subtotal .= '<br><small class="deposet-subtotal-note">';
 			$subtotal .= '(' . wc_price( $total_deposit ) . ' ' . esc_html__( 'payable in deposit', 'deposet' ) . ')';
@@ -245,28 +251,19 @@ class CartHandler {
 		$regular_amount = 0;
 		$is_checkout_deposit = false;
 
-		// Check if checkout deposit is selected. These reads happen inside the
-		// WooCommerce checkout flow, which verifies its own nonce.
-		if ( is_checkout() && \Deposet\Plans\PlanResolver::checkout_display_enabled() ) {
-			$checkout_deposit_option = '';
-			// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce.
-			if ( isset( $_POST['post_data'] ) ) {
-				$post_data = array();
-				parse_str( sanitize_text_field( wp_unslash( $_POST['post_data'] ) ), $post_data );
-				$checkout_deposit_option = isset( $post_data['deposet_checkout_option'] ) ? sanitize_text_field( $post_data['deposet_checkout_option'] ) : '';
-			} elseif ( isset( $_POST['deposet_checkout_option'] ) ) {
-				$checkout_deposit_option = sanitize_text_field( wp_unslash( $_POST['deposet_checkout_option'] ) );
-			} else {
-				$checkout_deposit_option = WC()->session->get( 'deposet_checkout_option' );
-			}
-			// phpcs:enable WordPress.Security.NonceVerification.Missing
-
-			if ( 'deposit' === $checkout_deposit_option ) {
-				$deposit_data = WC()->session->get( 'deposet_checkout_deposit_data' );
+		if ( is_checkout() ) {
+			if ( Utilities::checkout_deposit_selected() ) {
+				// Recalculated from the current cart rather than read back from the
+				// session, so coupons and quantity changes are reflected as soon as
+				// the totals are refreshed.
+				$deposit_data = Utilities::get_checkout_deposit_context( WC()->cart );
 				if ( $deposit_data ) {
 					$has_deposit = true;
 					$is_checkout_deposit = true;
-					$total_deposit = $deposit_data['deposit_value'];
+					// `due_today` is the amount actually charged now (deposit plus any
+					// shipping/tax/fees that are not deferred), so the "Due Today" row
+					// matches the order total below it.
+					$total_deposit = isset( $deposit_data['due_today'] ) ? $deposit_data['due_today'] : $deposit_data['deposit_value'];
 					$total_remaining = $deposit_data['remaining'];
 					$regular_amount = 0;
 				}
@@ -275,16 +272,15 @@ class CartHandler {
 
 		// If not checkout deposit, check for product deposits
 		if ( ! $is_checkout_deposit ) {
-			foreach ( WC()->cart->get_cart() as $cart_item ) {
-				if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
-					$has_deposit = true;
-					$quantity = $cart_item['quantity'];
-					$total_deposit += $cart_item['deposet']['deposit_value'] * $quantity;
-					$total_remaining += $cart_item['deposet']['remaining'] * $quantity;
-				} else {
-					// Regular items
-					$regular_amount += $cart_item['line_subtotal'];
-				}
+			$breakdown = Utilities::get_cart_deposit_breakdown( WC()->cart );
+
+			if ( $breakdown ) {
+				$has_deposit = true;
+				// `due_today` already covers the non-deposit items and whatever
+				// share of shipping/tax/fees is charged upfront.
+				$total_deposit   = $breakdown['due_today'];
+				$total_remaining = $breakdown['deferred_total'];
+				$regular_amount  = 0;
 			}
 		}
 
@@ -344,37 +340,24 @@ class CartHandler {
 	 * @return float
 	 */
 	public function recalculate_cart_total( $total, $cart ) {
-		$has_deposit = false;
-		$deposit_amount = 0;
-		$due_amount = 0;
-		$regular_amount = 0;
+		// `$total` is the authoritative full total at this point in the filter
+		// chain. Re-capture it so the display paths, which read the captured copy,
+		// agree with the figure the charge was derived from.
+		Utilities::capture_full_order_total( $total, $cart );
 
-		foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
-			if ( isset( $cart_item['deposet']['enabled'] ) && $cart_item['deposet']['enabled'] ) {
-				$has_deposit = true;
-				$deposit_value = $cart_item['deposet']['deposit_value'];
-				$remaining = $cart_item['deposet']['remaining'];
-				$quantity = $cart_item['quantity'];
-				
-				$deposit_amount += $deposit_value * $quantity;
-				$due_amount += $remaining * $quantity;
-			} else {
-				// Regular items - add full price
-				$regular_amount += $cart_item['line_subtotal'];
-			}
+		$breakdown = Utilities::get_cart_deposit_breakdown( $cart, $total );
+
+		if ( ! $breakdown ) {
+			return $total;
 		}
 
-		if ( $has_deposit ) {
-			// Store deposit info in session
-			WC()->session->set( 'deposet_cart_deposit_amount', $deposit_amount );
-			WC()->session->set( 'deposet_cart_due_amount', $due_amount );
-			WC()->session->set( 'deposet_cart_regular_amount', $regular_amount );
+		// Store deposit info in session.
+		WC()->session->set( 'deposet_cart_deposit_amount', $breakdown['deposit_products'] );
+		WC()->session->set( 'deposet_cart_due_amount', $breakdown['deferred_total'] );
+		WC()->session->set( 'deposet_cart_regular_amount', $breakdown['regular_amount'] );
 
-			// Charge only the amount due today: full total minus the deferred balance.
-			// (Tax & shipping remain in $total and are therefore paid in full now.)
-			return max( 0, $total - $due_amount );
-		}
-
-		return $total;
+		// Charge only the amount due today: the full total minus whatever is
+		// deferred. How much is deferred depends on the calculation base setting.
+		return $breakdown['due_today'];
 	}
 }
