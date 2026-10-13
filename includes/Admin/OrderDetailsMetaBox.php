@@ -130,10 +130,13 @@ class OrderDetailsMetaBox {
 	private function get_partial_payments( $order_id ) {
 		global $wpdb;
 
+		// Direct query to list a parent order's child payment posts. Request-scoped
+		// (rendered once per order screen), so caching is not warranted.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$partial_payments = $wpdb->get_results( $wpdb->prepare(
-			"SELECT ID, post_date FROM {$wpdb->posts} 
-			WHERE post_type = 'deposet_payment' 
-			AND post_parent = %d 
+			"SELECT ID, post_date FROM {$wpdb->posts}
+			WHERE post_type = 'deposet_payment'
+			AND post_parent = %d
 			ORDER BY post_date ASC",
 			$order_id
 		) );

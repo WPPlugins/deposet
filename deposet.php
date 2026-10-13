@@ -2,9 +2,9 @@
 /**
  * Plugin Name: Deposits & Partial Payments for WooCommerce - Deposet
  * Description: Enable deposits and partial payments for WooCommerce products with flexible payment plans.
- * Version: 1.0.2
- * Author: aethonic
- * Author URI: https://aethonic.com
+ * Version: 1.1.4
+ * Author: apselo
+ * Author URI: https://apselo.com
  * Text Domain: deposet
  * Domain Path: /languages
  * Requires at least: 5.4
@@ -19,7 +19,7 @@ namespace Deposet;
 defined( 'ABSPATH' ) || exit;
 
 // Define plugin constants.
-define( 'DEPOSET_VERSION', '1.0.2' );
+define( 'DEPOSET_VERSION', '1.1.4' );
 define( 'DEPOSET_PLUGIN_FILE', __FILE__ );
 define( 'DEPOSET_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEPOSET_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -65,9 +65,29 @@ final class DeposetPlugin {
 	 * Initialize hooks.
 	 */
 	private function init_hooks() {
+		// Translations must be registered on `init` (never earlier) so WordPress
+		// 6.7+ does not fall back to just-in-time loading. Priority 0 keeps it
+		// ahead of everything else this plugin hooks onto `init`.
+		add_action( 'init', array( $this, 'load_textdomain' ), 0 );
 		add_action( 'plugins_loaded', array( $this, 'check_dependencies' ) );
 		register_activation_hook( DEPOSET_PLUGIN_FILE, array( $this, 'activate' ) );
 		register_deactivation_hook( DEPOSET_PLUGIN_FILE, array( $this, 'deactivate' ) );
+	}
+
+	/**
+	 * Load the plugin text domain.
+	 *
+	 * Without this, translations shipped inside the plugin's own `/languages`
+	 * folder — which is where Loco Translate's "Author" location writes them —
+	 * are never registered, so only files under wp-content/languages/plugins/
+	 * would ever load.
+	 */
+	public function load_textdomain() {
+		load_plugin_textdomain(
+			'deposet',
+			false,
+			dirname( DEPOSET_PLUGIN_BASENAME ) . '/languages'
+		);
 	}
 
 	/**
@@ -130,6 +150,10 @@ final class DeposetPlugin {
 	 * Load plugin classes.
 	 */
 	private function load_classes() {
+		require_once DEPOSET_PLUGIN_DIR . 'includes/Plans/PlanRepository.php';
+		require_once DEPOSET_PLUGIN_DIR . 'includes/Plans/PlanResolver.php';
+		require_once DEPOSET_PLUGIN_DIR . 'includes/Install/Migration.php';
+		require_once DEPOSET_PLUGIN_DIR . 'includes/Admin/PlansAdmin.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Helpers/Utilities.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Helpers/PartialPaymentHelper.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Admin/AdminMenu.php';
@@ -141,6 +165,7 @@ final class DeposetPlugin {
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Frontend/ProductDeposit.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Frontend/CartHandler.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Frontend/CheckoutHandler.php';
+		require_once DEPOSET_PLUGIN_DIR . 'includes/Frontend/BlockSupport.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Frontend/MyAccountHandler.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Frontend/Emails.php';
 		require_once DEPOSET_PLUGIN_DIR . 'includes/Orders/CustomOrderType.php';
@@ -167,6 +192,8 @@ final class DeposetPlugin {
 		if ( is_admin() ) {
 			new Admin\AdminMenu();
 			new Admin\Settings();
+			new \Deposet\Install\Migration();
+			new Admin\PlansAdmin();
 			new Admin\CategoryDeposits();
 			new Admin\ProductMeta();
 			new Admin\PartialPaymentsListTable();
@@ -186,8 +213,11 @@ final class DeposetPlugin {
 		if ( ! is_admin() ) {
 			new Frontend\ProductDeposit();
 			new Frontend\CartHandler();
-			new Frontend\CheckoutHandler();
+			$checkout_handler = new Frontend\CheckoutHandler();
 			new Frontend\MyAccountHandler();
+
+			// Block (Store API) cart & checkout support, re-using the checkout handler.
+			new Frontend\BlockSupport( $checkout_handler );
 		}
 		new Frontend\Emails();
 	}
@@ -206,13 +236,20 @@ final class DeposetPlugin {
 			return;
 		}
 
-		// Load email classes
+		// Load email classes.
 		$this->load_email_classes();
-		
-		// Initialize email classes
-		new Emails\DepositConfirmation();
-		new Emails\PaymentReminder();
-		new Emails\FinalPayment();
+
+		// Initialize the WooCommerce mailer so our email classes — registered via
+		// the `woocommerce_email_classes` filter in Frontend\Emails — are
+		// instantiated exactly once and their trigger hooks registered (including
+		// during cron, when payment reminders are sent).
+		//
+		// NOTE: we must NOT `new` the email classes here as well. Each email's
+		// constructor self-registers its trigger action, so a second set of
+		// instances would attach a second listener and send duplicate emails.
+		if ( function_exists( 'WC' ) && WC() ) {
+			WC()->mailer();
+		}
 	}
 
 	/**
@@ -263,6 +300,7 @@ final class DeposetPlugin {
 			'deposet_amount'                => '50',
 			'deposet_default_selection'     => 'deposit',
 			'deposet_stock_reduce'          => 'deposit',
+			'deposet_deposit_base'          => 'subtotal',
 			'deposet_disabled_gateways'     => array(),
 		);
 

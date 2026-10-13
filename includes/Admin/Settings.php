@@ -42,9 +42,17 @@ class Settings {
 		wp_enqueue_script(
 			'deposet-admin',
 			DEPOSET_PLUGIN_URL . 'assets/js/admin.js',
-			array( 'jquery' ),
+			array( 'jquery', 'wp-i18n' ),
 			DEPOSET_VERSION,
 			true
+		);
+
+		// Register the JSON translations so the validation messages inside
+		// admin.js are localised too.
+		wp_set_script_translations(
+			'deposet-admin',
+			'deposet',
+			DEPOSET_PLUGIN_DIR . 'languages'
 		);
 
 		// Add inline script for multiselect functionality
@@ -97,7 +105,7 @@ class Settings {
 			'deposet-settings'
 		);
 
-		// Register fields.
+		// Register fields. Deposit amounts/types are now managed in Plans.
 		$this->register_general_fields();
 		$this->register_deposit_fields();
 		$this->register_payment_fields();
@@ -109,7 +117,6 @@ class Settings {
 	private function register_general_fields() {
 		$fields = array(
 			'deposet_enable'         => __( 'Enable Deposits', 'deposet' ),
-			'deposet_force_deposit'  => __( 'Force Deposit', 'deposet' ),
 			'deposet_require_login'  => __( 'Require Login', 'deposet' ),
 		);
 
@@ -139,69 +146,132 @@ class Settings {
 			)
 		);
 
-		// Enable on checkout page.
-		register_setting( 'deposet_settings', 'deposet_checkout_enabled', array( $this, 'sanitize_checkbox' ) );
+		// Where to offer the store-wide default deposit.
+		register_setting( 'deposet_settings', 'deposet_deposit_display', array( $this, 'sanitize_display_location' ) );
 		add_settings_field(
-			'deposet_checkout_enabled',
-			__( 'Enable Deposits on Checkout Page', 'deposet' ),
-			array( $this, 'checkbox_field' ),
+			'deposet_deposit_display',
+			__( 'Deposit Display Location', 'deposet' ),
+			array( $this, 'display_location_field' ),
 			'deposet-settings',
 			'deposet_general_section',
-			array( 'id' => 'deposet_checkout_enabled' )
+			array( 'id' => 'deposet_deposit_display' )
 		);
 	}
 
 	/**
-	 * Register deposit fields.
+	 * Render the deposit display-location selector.
+	 *
+	 * @param array $args Field args.
+	 */
+	public function display_location_field( $args ) {
+		$value   = \Deposet\Plans\PlanResolver::get_display_location();
+		$options = array(
+			'both'     => __( 'Product page & Checkout page', 'deposet' ),
+			'product'  => __( 'Product page only', 'deposet' ),
+			'checkout' => __( 'Checkout page only', 'deposet' ),
+		);
+		?>
+		<select name="<?php echo esc_attr( $args['id'] ); ?>" id="<?php echo esc_attr( $args['id'] ); ?>">
+			<?php foreach ( $options as $key => $label ) : ?>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $value, $key ); ?>>
+					<?php echo esc_html( $label ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+		<p class="description">
+			<?php esc_html_e( 'Choose where shoppers can opt into deposits. This applies to all plans, including product- and category-specific ones.', 'deposet' ); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Sanitize the deposit display-location value.
+	 *
+	 * @param string $value Raw value.
+	 * @return string
+	 */
+	public function sanitize_display_location( $value ) {
+		return in_array( $value, array( 'product', 'checkout', 'both' ), true ) ? $value : 'both';
+	}
+
+	/**
+	 * Register deposit calculation fields.
 	 */
 	private function register_deposit_fields() {
-		// Deposit type.
-		register_setting( 'deposet_settings', 'deposet_type', array( $this, 'sanitize_text' ) );
+		register_setting( 'deposet_settings', 'deposet_deposit_base', array( $this, 'sanitize_deposit_base' ) );
 		add_settings_field(
-			'deposet_type',
-			__( 'Deposit Type', 'deposet' ),
-			array( $this, 'select_field' ),
+			'deposet_deposit_base',
+			__( 'Deposit Calculation Base', 'deposet' ),
+			array( $this, 'deposit_base_field' ),
 			'deposet-settings',
 			'deposet_deposit_section',
-			array(
-				'id'      => 'deposet_type',
-				'options' => array(
-					'fixed'      => __( 'Fixed Amount', 'deposet' ),
-					'percentage' => __( 'Percentage', 'deposet' ),
-				),
-			)
+			array( 'id' => 'deposet_deposit_base' )
 		);
+	}
 
-		// Deposit amount.
-		register_setting( 'deposet_settings', 'deposet_amount', array( $this, 'sanitize_number' ) );
-		add_settings_field(
-			'deposet_amount',
-			__( 'Deposit Amount', 'deposet' ),
-			array( $this, 'number_field' ),
-			'deposet-settings',
-			'deposet_deposit_section',
-			array(
-				'id'   => 'deposet_amount',
-				'desc' => __( 'Enter fixed amount or percentage (0-100)', 'deposet' ),
-			)
+	/**
+	 * Render the deposit calculation base selector.
+	 *
+	 * @param array $args Field args.
+	 */
+	public function deposit_base_field( $args ) {
+		$value   = \Deposet\Helpers\Utilities::get_deposit_base_mode();
+		$options = array(
+			'subtotal'    => __( 'Product subtotal only - shipping, tax & fees charged in full upfront', 'deposet' ),
+			'order_total' => __( 'Full order total - shipping, tax & fees included in the deposit', 'deposet' ),
 		);
+		?>
+		<select name="<?php echo esc_attr( $args['id'] ); ?>" id="<?php echo esc_attr( $args['id'] ); ?>">
+			<?php foreach ( $options as $key => $label ) : ?>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $value, $key ); ?>>
+					<?php echo esc_html( $label ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+		<p class="description">
+			<?php esc_html_e( 'Which amount the checkout deposit percentage (or fixed amount) is calculated from.', 'deposet' ); ?>
+		</p>
+		<p class="description">
+			<strong><?php esc_html_e( 'Example:', 'deposet' ); ?></strong>
+			<?php
+			printf(
+				/* translators: 1: product subtotal, 2: shipping cost. */
+				esc_html__( 'a cart with %1$s of products plus %2$s shipping, on a 50%% deposit.', 'deposet' ),
+				wp_kses_post( wc_price( 100 ) ),
+				wp_kses_post( wc_price( 100 ) )
+			);
+			?>
+			<br />
+			<?php
+			printf(
+				/* translators: %s: amount charged at checkout. */
+				esc_html__( 'Product subtotal only: %s due now.', 'deposet' ),
+				wp_kses_post( wc_price( 150 ) )
+			);
+			?>
+			<br />
+			<?php
+			printf(
+				/* translators: %s: amount charged at checkout. */
+				esc_html__( 'Full order total: %s due now.', 'deposet' ),
+				wp_kses_post( wc_price( 100 ) )
+			);
+			?>
+		</p>
+		<p class="description">
+			<?php esc_html_e( 'Applies to the checkout-wide deposit option and to per-product deposit rules. Per-product rules still work out the deposit from the product price; on "Full order total" they defer the same share of shipping, tax and fees alongside it.', 'deposet' ); ?>
+		</p>
+		<?php
+	}
 
-		// Default selection.
-		register_setting( 'deposet_settings', 'deposet_default_selection', array( $this, 'sanitize_text' ) );
-		add_settings_field(
-			'deposet_default_selection',
-			__( 'Default Selection', 'deposet' ),
-			array( $this, 'select_field' ),
-			'deposet-settings',
-			'deposet_deposit_section',
-			array(
-				'id'      => 'deposet_default_selection',
-				'options' => array(
-					'full'    => __( 'Full Payment', 'deposet' ),
-					'deposit' => __( 'Deposit', 'deposet' ),
-				),
-			)
-		);
+	/**
+	 * Sanitize the deposit calculation base value.
+	 *
+	 * @param string $value Raw value.
+	 * @return string
+	 */
+	public function sanitize_deposit_base( $value ) {
+		return in_array( $value, array( 'subtotal', 'order_total' ), true ) ? $value : 'subtotal';
 	}
 
 	/**
@@ -248,7 +318,10 @@ class Settings {
 	}
 
 	public function deposit_section_callback() {
-		echo '<p>' . esc_html__( 'Configure default deposit amounts and behavior.', 'deposet' ) . '</p>';
+		$plans_url = admin_url( 'admin.php?page=deposet-plans' );
+		echo '<p>' . esc_html__( 'Deposit amounts, types, force-deposit and default selection are now managed per Deposit Rule.', 'deposet' ) . ' ';
+		echo '<a href="' . esc_url( $plans_url ) . '">' . esc_html__( 'Manage Deposit Rules →', 'deposet' ) . '</a></p>';
+		echo '<p>' . esc_html__( 'The setting below controls which amount those deposits are calculated from.', 'deposet' ) . '</p>';
 	}
 
 	public function payment_section_callback() {
@@ -325,26 +398,67 @@ class Settings {
 	 * Settings page output.
 	 */
 	public function settings_page() {
+		global $wp_settings_sections;
 		?>
-		<div class="wrap">
-			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			
-			<?php settings_errors(); ?>
-			
-			<div class="notice notice-info is-dismissible">
-				<p>
-					<strong><?php esc_html_e( 'Important:', 'deposet' ); ?></strong>
-					<?php esc_html_e( 'Deposit functionality is only compatible with WooCommerce Classic Cart and Classic Checkout pages. The block-based cart and checkout pages are not currently supported.', 'deposet' ); ?>
-				</p>
+		<div class="wrap deposet-settings-wrap">
+			<div class="deposet-page-header">
+				<div class="deposet-page-header__icon">
+					<span class="dashicons dashicons-money-alt"></span>
+				</div>
+				<div class="deposet-page-header__text">
+					<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+					<p class="deposet-page-header__subtitle">
+						<?php esc_html_e( 'Manage deposits, partial payments and checkout behavior for your store.', 'deposet' ); ?>
+					</p>
+				</div>
 			</div>
-			
-			<form method="post" action="options.php">
-				<?php
-				settings_fields( 'deposet_settings' );
-				do_settings_sections( 'deposet-settings' );
-				submit_button();
-				?>
+
+			<hr class="wp-header-end" />
+
+			<?php settings_errors(); ?>
+
+			<div class="deposet-layout">
+			<div class="deposet-main">
+			<form method="post" action="options.php" class="deposet-settings-form">
+				<?php settings_fields( 'deposet_settings' ); ?>
+
+				<div class="deposet-cards">
+					<?php
+					if ( ! empty( $wp_settings_sections['deposet-settings'] ) ) {
+						foreach ( $wp_settings_sections['deposet-settings'] as $section ) {
+							echo '<section class="deposet-card">';
+							echo '<div class="deposet-card__header">';
+
+							if ( $section['title'] ) {
+								echo '<h2 class="deposet-card__title">' . esc_html( $section['title'] ) . '</h2>';
+							}
+
+							if ( $section['callback'] ) {
+								echo '<div class="deposet-card__desc">';
+								call_user_func( $section['callback'], $section );
+								echo '</div>';
+							}
+
+							echo '</div>';
+							echo '<div class="deposet-card__body">';
+							echo '<table class="form-table" role="presentation">';
+							do_settings_fields( 'deposet-settings', $section['id'] );
+							echo '</table>';
+							echo '</div>';
+							echo '</section>';
+						}
+					}
+					?>
+				</div>
+
+				<div class="deposet-settings-footer">
+					<?php submit_button( __( 'Save Changes', 'deposet' ), 'primary deposet-save-btn', 'submit', false ); ?>
+				</div>
 			</form>
+			</div><!-- .deposet-main -->
+
+			<?php \Deposet\Helpers\Utilities::render_admin_sidebar(); ?>
+			</div><!-- .deposet-layout -->
 		</div>
 		<?php
 	}

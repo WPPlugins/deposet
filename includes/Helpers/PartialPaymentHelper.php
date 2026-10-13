@@ -24,11 +24,13 @@ class PartialPaymentHelper {
 	public static function get_sub_payment_sequence( $parent_id, $current_order_id ) {
 		global $wpdb;
 
-		// Get all partial payments for this parent order, ordered by creation date
+		// Get all partial payments for this parent order, ordered by creation date.
+		// Direct query for child payment posts; request-scoped, no caching needed.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$partial_payments = $wpdb->get_results( $wpdb->prepare(
-			"SELECT ID FROM {$wpdb->posts} 
-			WHERE post_type = 'deposet_payment' 
-			AND post_parent = %d 
+			"SELECT ID FROM {$wpdb->posts}
+			WHERE post_type = 'deposet_payment'
+			AND post_parent = %d
 			ORDER BY post_date ASC",
 			$parent_id
 		) );
@@ -103,10 +105,12 @@ class PartialPaymentHelper {
 	public static function get_partial_payments_with_sequence( $parent_id ) {
 		global $wpdb;
 
+		// Direct query for a parent order's child payment posts; request-scoped.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$partial_payments = $wpdb->get_results( $wpdb->prepare(
-			"SELECT ID, post_date FROM {$wpdb->posts} 
-			WHERE post_type = 'deposet_payment' 
-			AND post_parent = %d 
+			"SELECT ID, post_date FROM {$wpdb->posts}
+			WHERE post_type = 'deposet_payment'
+			AND post_parent = %d
 			ORDER BY post_date ASC",
 			$parent_id
 		) );

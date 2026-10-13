@@ -46,14 +46,14 @@ class AdminMenu {
 			array( $this, 'settings_page' )
 		);
 
-		// Category Deposits submenu
+		// Deposit Rules submenu (unified deposit management)
 		add_submenu_page(
 			'deposet-settings',
-			__( 'Category Deposits', 'deposet' ),
-			__( 'Category Deposits', 'deposet' ),
+			__( 'Deposit Rules', 'deposet' ),
+			__( 'Rules', 'deposet' ),
 			'manage_woocommerce',
-			'deposet-category-deposits',
-			array( $this, 'category_deposits_page' )
+			'deposet-plans',
+			array( $this, 'plans_page' )
 		);
 
 		// Partial Payments submenu
@@ -63,16 +63,6 @@ class AdminMenu {
 			__( 'Partial Payments', 'deposet' ),
 			'manage_woocommerce',
 			'edit.php?post_type=deposet_payment'
-		);
-
-		// Payment Plans submenu
-		add_submenu_page(
-			'deposet-settings',
-			__( 'Payment Plans', 'deposet' ),
-			__( 'Payment Plans', 'deposet' ),
-			'manage_woocommerce',
-			'deposet-payment-plans',
-			array( $this, 'payment_plans_page' )
 		);
 
 		// Email Settings submenu
@@ -96,6 +86,16 @@ class AdminMenu {
 		// Initialize settings page
 		$settings = new Settings();
 		$settings->settings_page();
+	}
+
+	/**
+	 * Plans page callback.
+	 */
+	public function plans_page() {
+		include_once DEPOSET_PLUGIN_DIR . 'includes/Admin/PlansAdmin.php';
+
+		$plans = new PlansAdmin();
+		$plans->render_page();
 	}
 
 	/**
@@ -126,7 +126,7 @@ class AdminMenu {
 	 * Redirect to WooCommerce email settings.
 	 */
 	public function redirect_to_email_settings() {
-		wp_redirect( admin_url( 'admin.php?page=wc-settings&tab=email' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=wc-settings&tab=email' ) );
 		exit;
 	}
 }

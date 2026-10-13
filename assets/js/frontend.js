@@ -30,18 +30,17 @@
 			$('body').on('change', 'input[name="deposet_option"]', function() {
 				var selectedOption = $(this).val();
 				var $priceDisplay = $('.deposet-selected-price');
-				
-				// Update price display if exists
+
+				// Update price display if exists. Any option other than "full"
+				// is a deposit/plan, so show its due-today amount.
 				if ($priceDisplay.length) {
-					if (selectedOption === 'deposit') {
-						var depositAmount = $(this).data('deposit-amount');
-						$priceDisplay.html(depositAmount);
+					if (selectedOption === 'full') {
+						$priceDisplay.html($(this).data('full-amount'));
 					} else {
-						var fullAmount = $(this).data('full-amount');
-						$priceDisplay.html(fullAmount);
+						$priceDisplay.html($(this).data('deposit-amount'));
 					}
 				}
-				
+
 				// Trigger custom event
 				$(document.body).trigger('deposet_option_changed', [selectedOption]);
 			});
@@ -72,26 +71,37 @@
 		 * Update deposit amounts
 		 */
 		updateDepositAmounts: function(price) {
-			var $depositOption = $('.deposet-option-deposit');
-			var depositType = $depositOption.data('type');
-			var depositAmount = $depositOption.data('amount');
-			var depositValue, remaining;
-			
-			if (depositType === 'percentage') {
-				depositValue = (price * depositAmount) / 100;
-			} else {
-				depositValue = Math.min(depositAmount, price);
-			}
-			
-			remaining = price - depositValue;
-			
-			// Update displayed values
-			$depositOption.find('.deposet-deposit-amount').html(this.formatPrice(depositValue));
-			$depositOption.find('.deposet-remaining-amount').html(this.formatPrice(remaining));
-			
-			// Update data attributes
-			$depositOption.find('input[type="radio"]').data('deposit-amount', this.formatPrice(depositValue));
-			$depositOption.find('input[type="radio"]').data('full-amount', this.formatPrice(price));
+			var self = this;
+
+			// Recalculate every deposit option from its own type/amount. Payment
+			// plans depend on per-row percentages that aren't available client-side,
+			// so they are left untouched on variation change.
+			$('.deposet-option-deposit').each(function() {
+				var $option = $(this);
+				var $radio = $option.find('input[type="radio"]');
+				var depositType = $radio.data('type');
+
+				if (depositType !== 'percentage' && depositType !== 'fixed') {
+					return;
+				}
+
+				var depositAmount = parseFloat($radio.data('amount'));
+				var depositValue;
+
+				if (depositType === 'percentage') {
+					depositValue = (price * depositAmount) / 100;
+				} else {
+					depositValue = Math.min(depositAmount, price);
+				}
+
+				var remaining = price - depositValue;
+
+				$option.find('.deposet-deposit-amount').html(self.formatPrice(depositValue));
+				$option.find('.deposet-remaining-amount').html(self.formatPrice(remaining));
+
+				$radio.attr('data-deposit-amount', self.formatPrice(depositValue));
+				$radio.attr('data-full-amount', self.formatPrice(price));
+			});
 		},
 
 		/**

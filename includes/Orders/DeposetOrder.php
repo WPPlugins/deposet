@@ -117,6 +117,9 @@ class DeposetOrder extends \WC_Order {
 		if ( array_key_exists( $prop, $this->data[ $address ] ) ) {
 			$value = isset( $this->changes[ $address ][ $prop ] ) ? $this->changes[ $address ][ $prop ] : $this->data[ $address ][ $prop ];
 			if ( 'view' === $context ) {
+				// Mirrors WC_Abstract_Order::get_address_prop(); the hook prefix is
+				// provided by get_hook_prefix() (a WooCommerce-prefixed value).
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Core WooCommerce order property filter pattern.
 				$value = apply_filters( $this->get_hook_prefix() . $address . '_' . $prop, $value, $this );
 			}
 		}
@@ -457,7 +460,7 @@ class DeposetOrder extends \WC_Order {
 		$parent_order = wc_get_order( $parent_id );
 		
 		if ( ! $parent_order ) {
-			/* translators: %s: payment ID */
+			/* translators: %s: payment number */
 			return sprintf( __( 'Payment #%s details', 'deposet' ), esc_html( $this->get_id() ) );
 		}
 		
@@ -469,7 +472,7 @@ class DeposetOrder extends \WC_Order {
 			$customer_name = $parent_order->get_billing_email();
 		}
 		
-		/* translators: %s: order number */
+		/* translators: %s: payment number */
 		$title = sprintf( __( 'Payment #%s details', 'deposet' ), $order_number );
 		
 		/**

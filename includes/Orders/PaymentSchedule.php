@@ -17,12 +17,28 @@ class PaymentSchedule {
 	/**
 	 * Constructor.
 	 */
+	/**
+	 * Ids of orders whose checkout request is still in flight.
+	 *
+	 * @var int[]
+	 */
+	private static $orders_in_checkout = array();
+
 	public function __construct() {
+		// Note which orders are mid-checkout, before any gateway runs.
+		add_action( 'woocommerce_checkout_order_processed', array( $this, 'mark_order_in_checkout' ), 1 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'mark_order_in_checkout' ), 1 );
+
 		// Handle order status changes for both parent and sub orders
 		add_action( 'woocommerce_order_status_changed', array( $this, 'handle_order_status_change' ), 10, 3 );
 		
 		// Handle payment completion events
 		add_action( 'woocommerce_payment_complete', array( $this, 'handle_payment_complete' ) );
+
+		// Offline gateways (BACS, cheque, COD) never fire woocommerce_payment_complete,
+		// so settle the deposit when the parent order is moved to a paid status.
+		add_action( 'woocommerce_order_status_processing', array( $this, 'maybe_complete_deposit_sub_order' ), 1 );
+		add_action( 'woocommerce_order_status_completed', array( $this, 'maybe_complete_deposit_sub_order' ), 1 );
 		
 		// Handle order completion specifically
 		add_action( 'woocommerce_order_status_completed', array( $this, 'handle_order_completed' ), 9 );
@@ -45,6 +61,23 @@ class PaymentSchedule {
 		// Handle checkout order processing
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'handle_checkout_order_processed' ), 10, 1 );
 		
+	}
+
+	/**
+	 * Record that an order is being created by a checkout request right now.
+	 *
+	 * Fired before the gateway runs, by both the classic checkout and the Store
+	 * API, so anything that happens to the order later in the same request is part
+	 * of that checkout rather than a shop manager's own action.
+	 *
+	 * @param int|\WC_Order $order Order id (classic checkout) or object (Store API).
+	 */
+	public function mark_order_in_checkout( $order ) {
+		$order = is_numeric( $order ) ? wc_get_order( $order ) : $order;
+
+		if ( $order instanceof \WC_Order && ! in_array( $order->get_id(), self::$orders_in_checkout, true ) ) {
+			self::$orders_in_checkout[] = $order->get_id();
+		}
 	}
 
 	/**
@@ -115,6 +148,109 @@ class PaymentSchedule {
 	}
 
 	/**
+	 * Create an installment payment schedule for an order.
+	 *
+	 * First entry (type "deposit") is due today; the remaining balance is split
+	 * equally across the future installments, each with a calculated due date.
+	 *
+	 * @param \WC_Order $order            Order object.
+	 * @param float     $deposit_amount   Amount due today (first installment).
+	 * @param float     $remaining_amount Remaining balance to split.
+	 * @param array     $config           { count, interval, interval_count }.
+	 * @return array Payment schedule.
+	 */
+	public function create_installment_schedule( $order, $deposit_amount, $remaining_amount, $rows ) {
+		$rows     = array_values( (array) $rows );
+		$count    = count( $rows );
+		$decimals = function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2;
+
+		$schedule = array();
+
+		// First installment — due today (row 0).
+		$schedule[] = array(
+			'id'       => '',
+			'index'    => 0,
+			'title'    => sprintf(
+				/* translators: %d: total installments */
+				__( 'Installment 1 of %d', 'deposet' ),
+				$count
+			),
+			'type'     => 'deposit',
+			'total'    => $deposit_amount,
+			'date'     => current_time( 'mysql' ),
+			'due_date' => current_time( 'mysql' ),
+			'status'   => 'pending',
+		);
+
+		// Future installments — split the remaining balance by each row's share.
+		$future      = array_slice( $rows, 1 );
+		$future_n    = count( $future );
+		$rest_pct    = array_sum( array_column( $future, 'percent' ) );
+		$rest_pct    = $rest_pct > 0 ? $rest_pct : 1;
+		$allocated   = 0;
+		$cursor      = current_time( 'timestamp' );
+		$unit_map    = array(
+			'day'   => 'days',
+			'week'  => 'weeks',
+			'month' => 'months',
+		);
+
+		foreach ( $future as $k => $row ) {
+			$index = $k + 1;
+			$units = max( 0, (int) $row['after'] );
+			$word  = isset( $unit_map[ $row['unit'] ] ) ? $unit_map[ $row['unit'] ] : 'months';
+			$cursor = strtotime( "+{$units} {$word}", $cursor );
+
+			if ( $k === $future_n - 1 ) {
+				$amount = round( $remaining_amount - $allocated, $decimals );
+			} else {
+				$amount     = round( $remaining_amount * ( (float) $row['percent'] / $rest_pct ), $decimals );
+				$allocated += $amount;
+			}
+
+			$schedule[] = array(
+				'id'       => '',
+				'index'    => $index,
+				'title'    => sprintf(
+					/* translators: 1: installment number, 2: total installments */
+					__( 'Installment %1$d of %2$d', 'deposet' ),
+					$index + 1,
+					$count
+				),
+				'type'     => 'installment-' . $index,
+				'total'    => $amount,
+				'date'     => current_time( 'mysql' ),
+				'due_date' => gmdate( 'Y-m-d H:i:s', $cursor ),
+				'status'   => 'pending',
+			);
+		}
+
+		/**
+		 * Filter the installment schedule before saving.
+		 *
+		 * @param array     $schedule         Schedule entries.
+		 * @param \WC_Order $order            Order object.
+		 * @param float     $deposit_amount   Amount due today.
+		 * @param float     $remaining_amount Remaining balance.
+		 * @param array     $rows             Schedule rows.
+		 */
+		$schedule = apply_filters( 'deposet_installment_schedule', $schedule, $order, $deposit_amount, $remaining_amount, $rows );
+
+		$order->update_meta_data( '_deposet_payment_schedule', $schedule );
+		$order->update_meta_data( '_deposet_deposit_amount', $deposit_amount );
+		$order->update_meta_data( '_deposet_remaining_amount', $remaining_amount );
+		$order->update_meta_data( '_deposet_deposit_status', 'no' );
+		$order->update_meta_data( '_deposet_remaining_status', 'no' );
+		$order->update_meta_data( '_deposet_is_installment_plan', 'yes' );
+		$order->update_meta_data( '_deposet_installment_count', $count );
+		$order->save();
+
+		do_action( 'deposet_payment_schedule_created', $order, $schedule );
+
+		return $schedule;
+	}
+
+	/**
 	 * Create partial payment order.
 	 *
 	 * @param \WC_Order $parent_order Parent order.
@@ -143,6 +279,11 @@ class PaymentSchedule {
 			$partial_payment->update_meta_data( '_deposet_payment_type', $payment_data['type'] );
 			$partial_payment->update_meta_data( '_deposet_payment_amount', $payment_data['total'] );
 
+			// Store the due date for installments (used by reminders / My Account).
+			if ( ! empty( $payment_data['due_date'] ) ) {
+				$partial_payment->update_meta_data( '_deposet_due_date', $payment_data['due_date'] );
+			}
+
 			// Set order total
 			$partial_payment->set_total( $payment_data['total'] );
 
@@ -170,8 +311,10 @@ class PaymentSchedule {
 				// Update payment schedule with order ID
 				$this->update_payment_schedule_id( $parent_order, $payment_data['type'], $order_id );
 				
-				// Update parent order status to partially-paid when first partial payment is created
-				$this->update_parent_order_status( $parent_order );
+				// Derive the parent status from the sub orders. Creating a partial
+				// payment is not a payment, so the parent must not be forced to
+				// partially-paid here - that also back-dates date_paid on an unpaid order.
+				$this->update_parent_order_status_based_on_sub_orders( $parent_order );
 				
 				return $partial_payment;
 			}
@@ -214,28 +357,6 @@ class PaymentSchedule {
 			do_action( 'deposet_payment_schedule_updated', $order, $payment_type, $order_id, $schedule );
 		}
 	}
-
-	/**
-	 * Update parent order status based on partial payments.
-	 *
-	 * @param \WC_Order $parent_order Parent order.
-	 */
-	private function update_parent_order_status( $parent_order ) {
-		// Only update if order is not already completed
-		if ( 'completed' === $parent_order->get_status() ) {
-			return;
-		}
-
-		// Set to partially-paid when partial payments are created
-		$parent_order->set_status( 'partially-paid' );
-		$parent_order->save();
-
-		// Add order note
-		$parent_order->add_order_note(
-			__( 'Partial payment orders created. Order status set to Partially Paid.', 'deposet' )
-		);
-	}
-
 
 	/**
 	 * Handle order status change.
@@ -381,7 +502,9 @@ class PaymentSchedule {
 				}
 			}
 		} catch ( Exception $e ) {
-			error_log( 'Error updating parent order status: ' . $e->getMessage() );
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'Deposet: Error updating parent order status - ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug logging guarded by WP_DEBUG.
+			}
 		} finally {
 			$updating_orders = array_diff( $updating_orders, array( $parent_order->get_id() ) );
 		}
@@ -469,6 +592,79 @@ class PaymentSchedule {
 		// Handle partial payment orders
 		if ( 'deposet_payment' === $order->get_type() ) {
 			$this->handle_partial_payment_complete( $order );
+			return;
+		}
+
+		// Parent deposit order was actually paid - settle its deposit sub order.
+		if ( 'yes' === $order->get_meta( '_deposet_order' ) ) {
+			$this->complete_deposit_sub_order( $order );
+		}
+	}
+
+	/**
+	 * Settle the deposit sub order when the parent order reaches a paid status.
+	 *
+	 * @param int $order_id Order ID.
+	 */
+	public function maybe_complete_deposit_sub_order( $order_id ) {
+		$order = wc_get_order( $order_id );
+
+		if ( ! $order || 'deposet_payment' === $order->get_type() ) {
+			return;
+		}
+
+		if ( 'yes' !== $order->get_meta( '_deposet_order' ) ) {
+			return;
+		}
+
+		// A status change made during the order's own checkout request is not
+		// evidence of payment. Gateways that collect later move the order straight
+		// to Processing with nothing taken - Cash on Delivery does exactly this,
+		// noting "Payment to be made upon delivery". Gateways that really did take
+		// the money announce it separately through woocommerce_payment_complete,
+		// which is handled above, so nothing is lost by stepping aside here.
+		if ( in_array( $order->get_id(), self::$orders_in_checkout, true ) ) {
+			return;
+		}
+
+		$this->complete_deposit_sub_order( $order );
+	}
+
+	/**
+	 * Mark the deposit sub order of a parent deposit order as completed.
+	 *
+	 * Only called once the deposit has actually been paid - either by the gateway
+	 * firing woocommerce_payment_complete, or by the shop manager moving the parent
+	 * order to a paid status after confirming an offline transfer.
+	 *
+	 * @param \WC_Order $parent_order Parent order.
+	 */
+	private function complete_deposit_sub_order( $parent_order ) {
+		$sub_orders = wc_get_orders( array(
+			'parent' => $parent_order->get_id(),
+			'type'   => 'deposet_payment',
+			'limit'  => -1,
+		) );
+
+		foreach ( $sub_orders as $sub_order ) {
+			if ( 'deposit' !== $sub_order->get_meta( '_deposet_payment_type' ) ) {
+				continue;
+			}
+
+			if ( 'completed' === $sub_order->get_status() ) {
+				continue;
+			}
+
+			$sub_order->set_status( 'completed' );
+			$sub_order->save();
+
+			$parent_order->add_order_note(
+				sprintf(
+					/* translators: %s: deposit amount */
+					__( 'Deposit payment of %s confirmed. Deposit payment order marked as Completed.', 'deposet' ),
+					wc_price( $sub_order->get_total(), array( 'currency' => $sub_order->get_currency() ) )
+				)
+			);
 		}
 	}
 

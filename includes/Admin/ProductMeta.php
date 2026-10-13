@@ -20,8 +20,6 @@ class ProductMeta {
 	public function __construct() {
 		add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_product_data_tab' ) );
 		add_action( 'woocommerce_product_data_panels', array( $this, 'add_product_data_panel' ) );
-		add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_meta' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
 	}
 
 	/**
@@ -42,161 +40,69 @@ class ProductMeta {
 
 	/**
 	 * Add product data panel.
+	 *
+	 * Deposits are now managed centrally from the Plans screen, so this panel is
+	 * read-only: it shows which plan applies to the product and links to manage it.
 	 */
 	public function add_product_data_panel() {
 		global $post;
+
+		$product    = $post ? wc_get_product( $post->ID ) : false;
+		$plans_url  = admin_url( 'admin.php?page=deposet-plans' );
+		$create_url = add_query_arg(
+			array(
+				'action'  => 'new',
+				'product' => $post ? $post->ID : 0,
+			),
+			$plans_url
+		);
+		$plan = $product ? \Deposet\Plans\PlanResolver::match_product_plan( $product ) : false;
 		?>
 		<div id="deposet_product_data" class="panel woocommerce_options_panel">
-			<div class="options_group">
-				<?php
-				// Get current inherit setting or default based on global settings
-				$current_inherit = get_post_meta( $post->ID, '_deposet_inherit', true );
-				$global_enabled = get_option( 'deposet_enable', 'no' );
-				
-				// If no inherit setting exists, default to 'yes' if global deposits are enabled
-				if ( empty( $current_inherit ) ) {
-					$default_inherit = ( $global_enabled === 'yes' ) ? 'yes' : 'no';
-				} else {
-					$default_inherit = $current_inherit;
-				}
-				
-				// Inherit store-wide settings checkbox
-				woocommerce_wp_checkbox(
-					array(
-						'id'          => '_deposet_inherit',
-						'label'       => __( 'Inherit store-wide Settings', 'deposet' ),
-						'description' => __( 'Use global deposit settings.', 'deposet' ),
-						'value'       => $default_inherit,
-					)
-				);
-				?>
+			<div class="options_group deposet-product-panel" style="padding:12px;">
 
-				<div id="deposet-override-fields" style="display: none;">
-					<?php
-					woocommerce_wp_checkbox(
-						array(
-							'id'          => '_deposet_enable',
-							'label'       => __( 'Enable deposit', 'deposet' ),
-							'description' => __( 'Allow customers to pay a deposit for this product.', 'deposet' ),
-						)
-					);
+				<?php if ( 'yes' !== get_option( 'deposet_enable' ) ) : ?>
 
-					woocommerce_wp_checkbox(
-						array(
-							'id'          => '_deposet_force',
-							'label'       => __( 'Force deposit', 'deposet' ),
-							'description' => __( 'Customers must pay deposit (cannot choose full payment).', 'deposet' ),
-						)
-					);
+					<p><?php esc_html_e( 'Deposits are currently disabled store-wide.', 'deposet' ); ?></p>
+					<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=deposet-settings' ) ); ?>" class="button"><?php esc_html_e( 'Open Settings', 'deposet' ); ?></a></p>
 
-					woocommerce_wp_select(
-						array(
-							'id'          => '_deposet_type',
-							'label'       => __( 'Deposit type', 'deposet' ),
-							'options'     => array(
-								'fixed'      => __( 'Fixed value', 'deposet' ),
-								'percentage' => __( 'Percentage', 'deposet' ),
-							),
-							'desc_tip'    => true,
-							'description' => __( 'Choose how the deposit is calculated.', 'deposet' ),
-						)
-					);
+				<?php elseif ( $plan ) : ?>
 
-					woocommerce_wp_text_input(
-						array(
-							'id'          => '_deposet_amount',
-							'label'       => __( 'Deposit Amount', 'deposet' ),
-							'placeholder' => '',
-							'type'        => 'number',
-							'custom_attributes' => array(
-								'step' => '0.01',
-								'min'  => '0',
-							),
-							'desc_tip'    => true,
-							'description' => __( 'Enter fixed amount or percentage (0-100).', 'deposet' ),
-						)
-					);
-					?>
-				</div>
+					<p><?php esc_html_e( 'The deposit for this product is managed by a Deposit Rule:', 'deposet' ); ?></p>
+					<p style="font-size:14px;">
+						<strong><?php echo esc_html( $plan['name'] ); ?></strong>
+						&mdash;
+						<?php
+						if ( 'percentage' === $plan['type'] ) {
+							echo esc_html( $plan['amount'] . '%' );
+						} else {
+							echo wp_kses_post( wc_price( $plan['amount'] ) );
+						}
+						?>
+					</p>
+					<p>
+						<a href="<?php echo esc_url( add_query_arg( 'edit', rawurlencode( $plan['id'] ), $plans_url ) ); ?>" class="button button-primary"><?php esc_html_e( 'Edit this rule', 'deposet' ); ?></a>
+						<a href="<?php echo esc_url( $create_url ); ?>" class="button"><?php esc_html_e( 'Create product-specific rule', 'deposet' ); ?></a>
+					</p>
+					<p class="description">
+						<?php esc_html_e( 'To disable deposits for this product, exclude it inside the matching rule, or create a product-specific rule above.', 'deposet' ); ?>
+					</p>
+
+				<?php else : ?>
+
+					<p><?php esc_html_e( 'No deposit rule currently applies to this product.', 'deposet' ); ?></p>
+					<p>
+						<a href="<?php echo esc_url( $create_url ); ?>" class="button button-primary"><?php esc_html_e( 'Create a rule for this product', 'deposet' ); ?></a>
+						<a href="<?php echo esc_url( $plans_url ); ?>" class="button"><?php esc_html_e( 'View all rules', 'deposet' ); ?></a>
+					</p>
+
+				<?php endif; ?>
 
 			</div>
 
-			<?php do_action( 'deposet_product_data_panel', $post->ID ); ?>
+			<?php do_action( 'deposet_product_data_panel', $post ? $post->ID : 0 ); ?>
 		</div>
 		<?php
-	}
-
-	/**
-	 * Enqueue admin scripts for product meta.
-	 *
-	 * @param string $hook Current admin page hook.
-	 */
-	public function enqueue_admin_scripts( $hook ) {
-		// Only enqueue on product edit pages
-		if ( 'post.php' !== $hook && 'post-new.php' !== $hook ) {
-			return;
-		}
-
-		global $post;
-		if ( ! $post || 'product' !== $post->post_type ) {
-			return;
-		}
-
-		// Add inline script for product meta functionality
-		wp_add_inline_script( 'jquery', $this->get_product_meta_script() );
-	}
-
-	/**
-	 * Get the JavaScript code for product meta functionality.
-	 *
-	 * @return string JavaScript code.
-	 */
-	private function get_product_meta_script() {
-		return "
-		jQuery(document).ready(function($) {
-			function toggleOverrideFields() {
-				var inheritChecked = $('#_deposet_inherit').is(':checked');
-				if (inheritChecked) {
-					$('#deposet-override-fields').hide();
-				} else {
-					$('#deposet-override-fields').show();
-				}
-			}
-
-			// Initial toggle based on current value
-			toggleOverrideFields();
-
-			// Toggle on change
-			$('#_deposet_inherit').on('change', toggleOverrideFields);
-		});";
-	}
-
-	/**
-	 * Save product meta.
-	 *
-	 * @param int $post_id Product ID.
-	 */
-	public function save_product_meta( $post_id ) {
-		$fields = array(
-			'_deposet_inherit',
-			'_deposet_enable',
-			'_deposet_force',
-			'_deposet_type',
-			'_deposet_amount',
-		);
-
-		foreach ( $fields as $field ) {
-			if ( isset( $_POST[ $field ] ) ) {
-				update_post_meta( $post_id, $field, sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) );
-			} else {
-				// Handle checkboxes.
-				if ( in_array( $field, array( '_deposet_inherit', '_deposet_enable', '_deposet_force' ), true ) ) {
-					update_post_meta( $post_id, $field, 'no' );
-				}
-			}
-		}
-
-		do_action( 'deposet_save_product_meta', $post_id );
 	}
 
 }

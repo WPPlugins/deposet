@@ -11,6 +11,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// This template invokes core WooCommerce email hooks (header, order details,
+// footer, etc.). Those hook names are owned by WooCommerce, so the plugin
+// prefix rule does not apply.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+
 do_action( 'woocommerce_email_header', $email_heading, $email );
 ?>
 

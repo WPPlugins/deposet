@@ -1,0 +1,1459 @@
+# Copyright (C) 2026 apselo
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Deposits & Partial Payments for WooCommerce - Deposet 1.1.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/deposet\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-10-13T05:09:46+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: deposet\n"
+
+#. Plugin Name of the plugin
+#: deposet.php
+msgid "Deposits & Partial Payments for WooCommerce - Deposet"
+msgstr ""
+
+#. Description of the plugin
+#: deposet.php
+msgid "Enable deposits and partial payments for WooCommerce products with flexible payment plans."
+msgstr ""
+
+#. Author of the plugin
+#: deposet.php
+msgid "apselo"
+msgstr ""
+
+#. Author URI of the plugin
+#: deposet.php
+msgid "https://apselo.com"
+msgstr ""
+
+#: deposet.php:320
+msgid "Deposet requires WooCommerce to be installed and active."
+msgstr ""
+
+#: deposet.php:332
+#: includes/Admin/AdminMenu.php:42
+#: includes/Admin/AdminMenu.php:43
+msgid "Settings"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:30
+#: includes/Admin/AdminMenu.php:31
+msgid "Deposet"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:52
+#: includes/Admin/PlansAdmin.php:264
+msgid "Deposit Rules"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:53
+msgid "Rules"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:62
+#: includes/Admin/AdminMenu.php:63
+#: includes/Orders/CustomOrderType.php:37
+#: includes/Orders/CustomOrderType.php:42
+msgid "Partial Payments"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:71
+#: includes/Admin/AdminMenu.php:72
+msgid "Email Settings"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:119
+msgid "Payment Plans"
+msgstr ""
+
+#: includes/Admin/AdminMenu.php:120
+msgid "Payment plans functionality is coming soon."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:37
+msgid "Category Deposit Rules"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:39
+msgid "Set deposit rules for specific product categories. These rules apply when checkout deposit selection is disabled."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:51
+msgid "Heads up:"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:52
+msgid "Category deposits are now managed from the new Deposit Rules screen (choose “Specific categories” as the scope). This page is kept for backward compatibility."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:53
+msgid "Go to Deposit Rules →"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:62
+#: includes/Admin/PlansAdmin.php:283
+#: includes/Admin/PlansAdmin.php:438
+msgid "Add New Rule"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:64
+msgid "Create a deposit rule and apply it to a product category."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:75
+#: includes/Admin/CategoryDeposits.php:137
+msgid "Category"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:79
+msgid "Select Category"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:96
+#: includes/Admin/CategoryDeposits.php:138
+#: includes/Admin/PlansAdmin.php:306
+#: includes/Orders/PartialPaymentHandler.php:85
+msgid "Deposit Type"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:100
+#: includes/Admin/PlansAdmin.php:309
+#: includes/Admin/PlansAdmin.php:473
+#: includes/Orders/PartialPaymentHandler.php:113
+msgid "Percentage"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:101
+#: includes/Admin/PlansAdmin.php:310
+#: includes/Orders/PartialPaymentHandler.php:113
+msgid "Fixed Amount"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:107
+#: includes/Orders/PartialPaymentHandler.php:86
+msgid "Deposit Amount"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:111
+msgid "Enter percentage (0-100) or fixed amount."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:117
+#: includes/Admin/PlansAdmin.php:427
+msgid "Add Rule"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:125
+#: includes/Admin/PlansAdmin.php:444
+msgid "Existing Rules"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:131
+msgid "No category rules found. Add your first rule above."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:139
+#: includes/Admin/OrderDetailsMetaBox.php:76
+#: includes/Admin/PlansAdmin.php:317
+#: includes/Admin/PlansAdmin.php:458
+#: includes/Frontend/MyAccountHandler.php:52
+msgid "Amount"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:140
+#: includes/Admin/OrderDetailsMetaBox.php:82
+#: includes/Admin/PlansAdmin.php:462
+msgid "Actions"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:179
+msgid "Are you sure you want to delete this rule?"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:181
+#: includes/Admin/PlansAdmin.php:516
+msgid "Delete"
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:206
+#: includes/Admin/CategoryDeposits.php:241
+#: includes/Admin/PlansAdmin.php:681
+#: includes/Admin/PlansAdmin.php:759
+#: includes/Orders/RefundHandler.php:344
+msgid "Security check failed."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:210
+#: includes/Admin/CategoryDeposits.php:245
+#: includes/Admin/PlansAdmin.php:685
+#: includes/Admin/PlansAdmin.php:763
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:218
+msgid "Invalid rule data."
+msgstr ""
+
+#: includes/Admin/CategoryDeposits.php:251
+msgid "Invalid rule ID."
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:33
+msgid "Partial payment details"
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:57
+msgid "No partial payments found for this order."
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:67
+#: includes/Frontend/MyAccountHandler.php:49
+msgid "ID"
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:70
+#: includes/Frontend/MyAccountHandler.php:50
+msgid "Payment"
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:73
+msgid "Payment method"
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:79
+#: includes/Admin/PartialPaymentsListTable.php:86
+#: includes/Admin/PlansAdmin.php:416
+#: includes/Admin/PlansAdmin.php:461
+#: includes/Frontend/MyAccountHandler.php:54
+msgid "Status"
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:113
+msgid "View"
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:203
+msgid "Deposit:"
+msgstr ""
+
+#: includes/Admin/OrderDetailsMetaBox.php:208
+msgid "Remaining:"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:78
+#: includes/Orders/CustomOrderType.php:38
+#: includes/Orders/DeposetOrder.php:499
+msgid "Partial Payment"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:81
+msgid "Parent Order"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:89
+msgid "Total"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:92
+msgid "Date"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:165
+msgid "Error loading order data."
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:254
+msgid "Change status to processing"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:255
+msgid "Change status to completed"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:256
+msgid "Change status to pending"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:281
+msgid "Order status changed by bulk edit:"
+msgstr ""
+
+#. translators: %d: orders count
+#: includes/Admin/PartialPaymentsListTable.php:320
+msgid "%s order status changed."
+msgid_plural "%s order statuses changed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/PartialPaymentsListTable.php:340
+msgid "All dates"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:354
+#: includes/Admin/PlansAdmin.php:370
+#: includes/Frontend/CartHandler.php:304
+#: includes/Frontend/CheckoutHandler.php:498
+#: includes/Orders/PaymentSchedule.php:97
+msgid "Deposit"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:355
+#: includes/Frontend/CartHandler.php:200
+msgid "Remaining"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:361
+msgid "All Payment Types"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:376
+msgid "All Statuses"
+msgstr ""
+
+#: includes/Admin/PartialPaymentsListTable.php:632
+msgid "All"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:57
+msgid "Immediately"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:58
+msgid "After"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:59
+msgid "Day(s)"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:60
+msgid "Week(s)"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:61
+msgid "Month(s)"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:62
+msgid "Total duration:"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:63
+msgid "Remove"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:94
+#: assets/js/admin.js:133
+msgid "Percentage (0–100)."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:97
+#: assets/js/admin.js:136
+msgid "Fixed amount."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:266
+msgid "Manage all deposits from one place — set a type, a rule, and which products it applies to."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:283
+msgid "Edit Rule"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:286
+msgid "Choose a deposit type, set the rule, then decide which products it applies to."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:297
+msgid "Rule Name"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:301
+msgid "e.g. 50% Deposit"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:311
+msgid "Payment Plan (installments)"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:321
+msgid "Percentage (0–100) or a fixed amount."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:326
+msgid "Payment plan schedule"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:332
+msgid "Payment amount"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:333
+msgid "Interval"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:340
+msgid "Total:"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:344
+msgid "Add installment"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:348
+msgid "The schedule must total exactly 100%."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:350
+msgid "The first installment is paid immediately at checkout; each following row is due after the chosen interval. Percentages must total 100%."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:357
+msgid "Force Deposit"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:361
+msgid "Customers must pay the deposit (cannot choose full payment)."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:367
+msgid "Default Selection"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:371
+#: includes/Admin/Settings.php:293
+msgid "Full Payment"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:373
+msgid "Which option is pre-selected for the customer (they can still change it unless Force Deposit is on)."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:378
+#: includes/Admin/PlansAdmin.php:459
+msgid "Applies To"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:381
+#: includes/Admin/PlansAdmin.php:644
+msgid "All products"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:382
+msgid "Specific categories"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:383
+msgid "Specific products"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:389
+msgid "Exclude Products"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:392
+msgid "Optional. These products will be skipped."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:397
+msgid "Categories"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:402
+msgid "Products"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:407
+#: includes/Admin/PlansAdmin.php:460
+msgid "Priority"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:411
+msgid "Higher wins when two rules of the same scope match."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:420
+#: includes/Admin/PlansAdmin.php:499
+msgid "Enabled"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:427
+msgid "Update Rule"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:428
+msgid "Cancel"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:450
+msgid "No rules yet. Create your first rule above."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:456
+msgid "Name"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:457
+msgid "Type"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:474
+msgid "Fixed"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:475
+msgid "Payment Plan"
+msgstr ""
+
+#. translators: %d: number of installments
+#: includes/Admin/PlansAdmin.php:486
+#: includes/Frontend/CartHandler.php:185
+msgid "%d installment"
+msgid_plural "%d installments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/PlansAdmin.php:501
+msgid "Disabled"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:508
+msgid "Edit"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:514
+msgid "Delete this rule?"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:545
+msgid "Rule saved."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:549
+msgid "Rule deleted."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:554
+msgid "Please enter a rule name."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:555
+msgid "Please enter a deposit amount greater than 0."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:556
+msgid "A percentage deposit must be between 0 and 100."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:557
+msgid "A payment plan needs at least 2 installments."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:558
+msgid "The payment plan schedule must total exactly 100%."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:561
+msgid "Please check the form and try again."
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:578
+msgid "Search for a product…"
+msgstr ""
+
+#: includes/Admin/PlansAdmin.php:609
+msgid "Select categories…"
+msgstr ""
+
+#. translators: %d: number of products
+#: includes/Admin/PlansAdmin.php:631
+msgid "%d product"
+msgid_plural "%d products"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of categories
+#: includes/Admin/PlansAdmin.php:635
+msgid "%d category"
+msgid_plural "%d categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of excluded products
+#: includes/Admin/PlansAdmin.php:642
+msgid "All products (excl. %d)"
+msgid_plural "All products (excl. %d)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/ProductMeta.php:33
+msgid "Deposits"
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:66
+msgid "Deposits are currently disabled store-wide."
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:67
+msgid "Open Settings"
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:71
+msgid "The deposit for this product is managed by a Deposit Rule:"
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:84
+msgid "Edit this rule"
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:85
+msgid "Create product-specific rule"
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:88
+msgid "To disable deposits for this product, exclude it inside the matching rule, or create a product-specific rule above."
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:93
+msgid "No deposit rule currently applies to this product."
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:95
+msgid "Create a rule for this product"
+msgstr ""
+
+#: includes/Admin/ProductMeta.php:96
+msgid "View all rules"
+msgstr ""
+
+#: includes/Admin/Settings.php:87
+msgid "General Settings"
+msgstr ""
+
+#: includes/Admin/Settings.php:95
+msgid "Deposit Settings"
+msgstr ""
+
+#: includes/Admin/Settings.php:103
+msgid "Payment Settings"
+msgstr ""
+
+#: includes/Admin/Settings.php:119
+msgid "Enable Deposits"
+msgstr ""
+
+#: includes/Admin/Settings.php:120
+msgid "Require Login"
+msgstr ""
+
+#: includes/Admin/Settings.php:139
+msgid "Disable for User Roles"
+msgstr ""
+
+#: includes/Admin/Settings.php:153
+msgid "Deposit Display Location"
+msgstr ""
+
+#: includes/Admin/Settings.php:169
+msgid "Product page & Checkout page"
+msgstr ""
+
+#: includes/Admin/Settings.php:170
+msgid "Product page only"
+msgstr ""
+
+#: includes/Admin/Settings.php:171
+msgid "Checkout page only"
+msgstr ""
+
+#: includes/Admin/Settings.php:182
+msgid "Choose where shoppers can opt into deposits. This applies to all plans, including product- and category-specific ones."
+msgstr ""
+
+#: includes/Admin/Settings.php:204
+msgid "Deposit Calculation Base"
+msgstr ""
+
+#: includes/Admin/Settings.php:220
+msgid "Product subtotal only - shipping, tax & fees charged in full upfront"
+msgstr ""
+
+#: includes/Admin/Settings.php:221
+msgid "Full order total - shipping, tax & fees included in the deposit"
+msgstr ""
+
+#: includes/Admin/Settings.php:232
+msgid "Which amount the checkout deposit percentage (or fixed amount) is calculated from."
+msgstr ""
+
+#: includes/Admin/Settings.php:235
+msgid "Example:"
+msgstr ""
+
+#. translators: 1: product subtotal, 2: shipping cost.
+#: includes/Admin/Settings.php:239
+msgid "a cart with %1$s of products plus %2$s shipping, on a 50%% deposit."
+msgstr ""
+
+#. translators: %s: amount charged at checkout.
+#: includes/Admin/Settings.php:248
+msgid "Product subtotal only: %s due now."
+msgstr ""
+
+#. translators: %s: amount charged at checkout.
+#: includes/Admin/Settings.php:256
+msgid "Full order total: %s due now."
+msgstr ""
+
+#: includes/Admin/Settings.php:262
+msgid "Applies to the checkout-wide deposit option and to per-product deposit rules. Per-product rules still work out the deposit from the product price; on \"Full order total\" they defer the same share of shipping, tax and fees alongside it."
+msgstr ""
+
+#: includes/Admin/Settings.php:285
+msgid "Reduce Stock On"
+msgstr ""
+
+#: includes/Admin/Settings.php:292
+msgid "Deposit Payment"
+msgstr ""
+
+#: includes/Admin/Settings.php:302
+msgid "Disable Specific Payment Gateways"
+msgstr ""
+
+#: includes/Admin/Settings.php:317
+msgid "Configure general deposit settings."
+msgstr ""
+
+#: includes/Admin/Settings.php:322
+msgid "Deposit amounts, types, force-deposit and default selection are now managed per Deposit Rule."
+msgstr ""
+
+#: includes/Admin/Settings.php:323
+msgid "Manage Deposit Rules →"
+msgstr ""
+
+#: includes/Admin/Settings.php:324
+msgid "The setting below controls which amount those deposits are calculated from."
+msgstr ""
+
+#: includes/Admin/Settings.php:328
+msgid "Configure payment and order settings."
+msgstr ""
+
+#: includes/Admin/Settings.php:389
+msgid "Selected:"
+msgstr ""
+
+#: includes/Admin/Settings.php:391
+msgid "items"
+msgstr ""
+
+#: includes/Admin/Settings.php:411
+msgid "Manage deposits, partial payments and checkout behavior for your store."
+msgstr ""
+
+#: includes/Admin/Settings.php:455
+msgid "Save Changes"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:22
+msgid "Deposit Confirmation"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:23
+msgid "This email is sent to customers when their deposit payment is received."
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:59
+msgid "Pay Remaining Balance"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:150
+msgid "Deposit Payment Received"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:159
+msgid "Your {site_title} deposit payment received - Order #{order_number}"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:168
+msgid "Thank you for your deposit payment. Your order is now being processed."
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:177
+msgid "To pay the remaining balance, please visit: {payment_link}"
+msgstr ""
+
+#. translators: %s: Available placeholders list
+#: includes/Emails/DepositConfirmation.php:187
+#: includes/Emails/FinalPayment.php:158
+#: includes/Emails/PaymentReminder.php:184
+msgid "Available placeholders: %s"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:193
+#: includes/Emails/FinalPayment.php:164
+#: includes/Emails/PaymentReminder.php:190
+msgid "Enable/Disable"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:195
+#: includes/Emails/FinalPayment.php:166
+#: includes/Emails/PaymentReminder.php:192
+msgid "Enable this email notification"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:199
+#: includes/Emails/FinalPayment.php:170
+#: includes/Emails/PaymentReminder.php:196
+msgid "Subject"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:206
+#: includes/Emails/FinalPayment.php:177
+#: includes/Emails/PaymentReminder.php:203
+msgid "Email Heading"
+msgstr ""
+
+#. translators: %s: Placeholder text
+#: includes/Emails/DepositConfirmation.php:209
+#: includes/Emails/FinalPayment.php:180
+#: includes/Emails/PaymentReminder.php:206
+msgid "Main heading contained within the email. <code>%s</code>."
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:214
+#: includes/Emails/FinalPayment.php:185
+#: includes/Emails/PaymentReminder.php:211
+msgid "Email Text"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:221
+#: includes/Emails/PaymentReminder.php:218
+msgid "Payment Text"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:223
+#: includes/Emails/PaymentReminder.php:220
+msgid "Text that appears with payment link"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:229
+#: includes/Emails/FinalPayment.php:192
+#: includes/Emails/PaymentReminder.php:226
+msgid "Additional Content"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:231
+#: includes/Emails/FinalPayment.php:194
+#: includes/Emails/PaymentReminder.php:228
+msgid "Text to appear below the main email content."
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:232
+#: includes/Emails/FinalPayment.php:195
+#: includes/Emails/PaymentReminder.php:229
+msgid "N/A"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:237
+#: includes/Emails/FinalPayment.php:200
+#: includes/Emails/PaymentReminder.php:234
+msgid "Email Type"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:242
+#: includes/Emails/FinalPayment.php:205
+#: includes/Emails/PaymentReminder.php:239
+msgid "Plain Text"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:243
+#: includes/Emails/FinalPayment.php:206
+#: includes/Emails/PaymentReminder.php:240
+msgid "HTML"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:244
+#: includes/Emails/FinalPayment.php:207
+#: includes/Emails/PaymentReminder.php:241
+msgid "Multipart"
+msgstr ""
+
+#: includes/Emails/FinalPayment.php:22
+msgid "Final Payment Confirmation"
+msgstr ""
+
+#: includes/Emails/FinalPayment.php:23
+msgid "This email is sent to customers when their final payment is received and order is completed."
+msgstr ""
+
+#: includes/Emails/FinalPayment.php:130
+msgid "Order Complete - Thank You!"
+msgstr ""
+
+#: includes/Emails/FinalPayment.php:139
+msgid "Your {site_title} order is complete - Order #{order_number}"
+msgstr ""
+
+#: includes/Emails/FinalPayment.php:148
+msgid "Thank you! Your final payment has been received and your order is now complete."
+msgstr ""
+
+#: includes/Emails/PaymentReminder.php:22
+#: includes/Emails/PaymentReminder.php:147
+msgid "Payment Reminder"
+msgstr ""
+
+#: includes/Emails/PaymentReminder.php:23
+msgid "This email is sent to customers as a reminder to pay their remaining balance."
+msgstr ""
+
+#: includes/Emails/PaymentReminder.php:55
+msgid "Pay Now"
+msgstr ""
+
+#: includes/Emails/PaymentReminder.php:156
+msgid "Payment Reminder - Order #{order_number}"
+msgstr ""
+
+#: includes/Emails/PaymentReminder.php:165
+msgid "This is a friendly reminder that you have a remaining balance of {remaining_amount} for your order #{order_number}."
+msgstr ""
+
+#: includes/Emails/PaymentReminder.php:174
+msgid "Please complete your payment by clicking the following link: {payment_link}"
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:177
+msgid "Whether a checkout deposit option is available."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:178
+msgid "Whether the cart contains product-level deposits."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:179
+msgid "Deposit type."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:180
+msgid "Configured deposit amount."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:181
+msgid "Calculated deposit value."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:182
+msgid "Amount charged today when paying a deposit."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:183
+msgid "Shipping, tax and fees charged upfront on top of the deposit."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:184
+msgid "Remaining balance."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:185
+msgid "Full order total."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:186
+msgid "Currently selected payment option."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:187
+msgid "Default payment option."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:188
+msgid "Formatted deposit value."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:189
+msgid "Formatted amount charged today."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:190
+msgid "Formatted remaining balance."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:191
+msgid "Formatted full total."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:192
+msgid "Formatted amount due today for product deposits."
+msgstr ""
+
+#: includes/Frontend/BlockSupport.php:193
+msgid "Formatted future payment for product deposits."
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:167
+msgid "Payment option"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:188
+msgid "Payment plan"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:194
+msgid "Due today"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:209
+msgid "Deposit amount"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:215
+msgid "Future payments"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:237
+msgid "payable in deposit"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:310
+#: includes/Orders/PartialPaymentHandler.php:88
+#: includes/Orders/PaymentSchedule.php:111
+msgid "Remaining Balance"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:317
+#: assets/js/blocks-checkout.js:198
+msgid "Due Today"
+msgstr ""
+
+#: includes/Frontend/CartHandler.php:318
+#: assets/js/blocks-checkout.js:199
+msgid "Future Payments"
+msgstr ""
+
+#: includes/Frontend/CheckoutHandler.php:247
+msgid "Checkout"
+msgstr ""
+
+#: includes/Frontend/CheckoutHandler.php:247
+msgid "Product"
+msgstr ""
+
+#. translators: 1: Deposit type, 2: Deposit amount, 3: Remaining amount
+#: includes/Frontend/CheckoutHandler.php:251
+msgid "%1$s deposit payment received: %2$s. Remaining balance: %3$s"
+msgstr ""
+
+#. translators: %s: error message
+#: includes/Frontend/CheckoutHandler.php:262
+msgid "Deposet: Error processing deposit - %s"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/Frontend/CheckoutHandler.php:341
+#: includes/Orders/DeposetOrder.php:507
+msgid "Deposit Payment for order %s"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/Frontend/CheckoutHandler.php:344
+#: includes/Orders/DeposetOrder.php:510
+msgid "Remaining Payment for order %s"
+msgstr ""
+
+#: includes/Frontend/CheckoutHandler.php:346
+msgid "Installment Payment"
+msgstr ""
+
+#. translators: 1: installment label, 2: order number
+#: includes/Frontend/CheckoutHandler.php:348
+msgid "%1$s for order %2$s"
+msgstr ""
+
+#. translators: %s: order number
+#: includes/Frontend/CheckoutHandler.php:351
+#: includes/Orders/DeposetOrder.php:513
+msgid "Partial Payment for order %s"
+msgstr ""
+
+#: includes/Frontend/CheckoutHandler.php:453
+msgid "Deposit amount:"
+msgstr ""
+
+#: includes/Frontend/CheckoutHandler.php:457
+msgid "Future payment:"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:44
+msgid "Partial Payment Details"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:51
+msgid "Payment Method"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:53
+msgid "Due Date"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:55
+msgid "Action"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:100
+msgid "Pay"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:103
+#: includes/Orders/PaymentSchedule.php:481
+msgid "Completed"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:125
+#: includes/Orders/CustomOrderType.php:101
+msgid "Partially Paid"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:126
+msgid "Fully Paid"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:127
+msgid "Pending"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:128
+msgid "Refunded"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:175
+msgid "Apselo Plugins"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:176
+msgid "Explore our full suite of WooCommerce & WordPress tools."
+msgstr ""
+
+#: includes/Helpers/Utilities.php:181
+msgid "Premium Add-ons"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:182
+msgid "Unlock advanced payment plans and automation."
+msgstr ""
+
+#: includes/Helpers/Utilities.php:190
+msgid "Documentation"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:195
+msgid "Get Support"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:200
+msgid "Request a Feature"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:205
+msgid "Rate Us ★★★★★"
+msgstr ""
+
+#. translators: %s: company name.
+#: includes/Helpers/Utilities.php:221
+msgid "by %s"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:227
+msgid "Deposet is built and maintained by Apselo - helping thousands of stores accept deposits and partial payments with confidence."
+msgstr ""
+
+#: includes/Helpers/Utilities.php:230
+msgid "Visit Apselo"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:239
+msgid "Help & Support"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:258
+msgid "More from Apselo"
+msgstr ""
+
+#: includes/Helpers/Utilities.php:276
+msgid "Secure, GDPR-friendly and built to WordPress coding standards."
+msgstr ""
+
+#. translators: %s: product name
+#: includes/Install/Migration.php:127
+msgid "Product: %s"
+msgstr ""
+
+#. translators: %s: category name
+#: includes/Install/Migration.php:161
+msgid "Category: %s"
+msgstr ""
+
+#: includes/Install/Migration.php:179
+msgid "Store Default Deposit"
+msgstr ""
+
+#: includes/Install/Migration.php:288
+msgid "Deposet:"
+msgstr ""
+
+#. translators: 1: number of rules, 2: opening link tag, 3: closing link tag
+#: includes/Install/Migration.php:292
+msgid "Your existing deposit settings were converted into %1$d %2$sdeposit rule(s)%3$s. Review them to make sure everything looks right."
+msgstr ""
+
+#: includes/Install/Migration.php:298
+msgid "Dismiss"
+msgstr ""
+
+#: includes/Orders/CustomOrderType.php:39
+msgid "Edit Payment"
+msgstr ""
+
+#: includes/Orders/CustomOrderType.php:40
+msgid "Search Payments"
+msgstr ""
+
+#: includes/Orders/CustomOrderType.php:41
+msgid "Order"
+msgstr ""
+
+#: includes/Orders/CustomOrderType.php:79
+msgctxt "Order status"
+msgid "Partially Paid"
+msgstr ""
+
+#. translators: %s: number of orders
+#: includes/Orders/CustomOrderType.php:84
+msgid "Partially Paid <span class=\"count\">(%s)</span>"
+msgid_plural "Partially Paid <span class=\"count\">(%s)</span>"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: payment number
+#: includes/Orders/DeposetOrder.php:464
+#: includes/Orders/DeposetOrder.php:476
+msgid "Payment #%s details"
+msgstr ""
+
+#: includes/Orders/PartialPaymentHandler.php:66
+msgid "Deposit payment completed successfully."
+msgstr ""
+
+#: includes/Orders/PartialPaymentHandler.php:84
+msgid "Deposit Enabled"
+msgstr ""
+
+#: includes/Orders/PartialPaymentHandler.php:87
+msgid "Deposit Value"
+msgstr ""
+
+#: includes/Orders/PartialPaymentHandler.php:89
+msgid "Full Price"
+msgstr ""
+
+#: includes/Orders/PartialPaymentHandler.php:118
+msgid "Yes"
+msgstr ""
+
+#: includes/Orders/PartialPaymentHandler.php:118
+msgid "No"
+msgstr ""
+
+#. translators: %d: total installments
+#: includes/Orders/PaymentSchedule.php:175
+msgid "Installment 1 of %d"
+msgstr ""
+
+#. translators: 1: installment number, 2: total installments
+#: includes/Orders/PaymentSchedule.php:216
+msgid "Installment %1$d of %2$d"
+msgstr ""
+
+#: includes/Orders/PaymentSchedule.php:453
+msgid "No partial payments created yet. Order status set to Pending."
+msgstr ""
+
+#: includes/Orders/PaymentSchedule.php:481
+msgid "Processing"
+msgstr ""
+
+#. translators: %s: Order status
+#: includes/Orders/PaymentSchedule.php:485
+msgid "All partial payments completed. Order status set to %s (WooCommerce default behavior)."
+msgstr ""
+
+#: includes/Orders/PaymentSchedule.php:496
+msgid "Partial payments received. Order status set to Partially Paid."
+msgstr ""
+
+#: includes/Orders/PaymentSchedule.php:501
+msgid "No partial payments received yet. Order status set to Pending."
+msgstr ""
+
+#. translators: %s: deposit amount
+#: includes/Orders/PaymentSchedule.php:664
+msgid "Deposit payment of %s confirmed. Deposit payment order marked as Completed."
+msgstr ""
+
+#. translators: 1: Payment type, 2: Amount
+#: includes/Orders/PaymentSchedule.php:689
+msgid "%1$s payment completed: %2$s"
+msgstr ""
+
+#: includes/Orders/PaymentSchedule.php:908
+msgid "Order converted to Partially Paid due to pending partial payments."
+msgstr ""
+
+#. translators: 1: Refund amount, 2: New deposit paid amount
+#: includes/Orders/RefundHandler.php:111
+msgid "Deposit refund of %1$s processed. New deposit paid: %2$s"
+msgstr ""
+
+#. translators: %d: parent order ID
+#: includes/Orders/RefundHandler.php:159
+msgid "Parent order #%d refunded"
+msgstr ""
+
+#. translators: %s: Sub order IDs
+#: includes/Orders/RefundHandler.php:174
+msgid "All sub orders have been automatically refunded: %s"
+msgstr ""
+
+#. translators: %d: parent order ID
+#: includes/Orders/RefundHandler.php:224
+msgid "Proportional refund from parent order #%d"
+msgstr ""
+
+#. translators: 1: Refund amount, 2: Sub order IDs
+#: includes/Orders/RefundHandler.php:238
+msgid "Sub orders refunded proportionally (%1$s): %2$s"
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:288
+msgid "All partial payments have been refunded."
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:291
+msgid "Partial payment refunded. Order status updated."
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:328
+msgid "Refund"
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:349
+msgid "You do not have permission to refund orders."
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:354
+msgid "Order not found."
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:359
+msgid "This order cannot be refunded."
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:364
+msgid "Refunded from admin panel"
+msgstr ""
+
+#: includes/Orders/RefundHandler.php:380
+msgid "Refund processed successfully."
+msgstr ""
+
+#: templates/checkout-deposit-options.php:22
+#: templates/product-deposit-options.php:27
+#: assets/js/blocks-checkout.js:162
+msgid "Payment Options"
+msgstr ""
+
+#: templates/checkout-deposit-options.php:37
+#: templates/product-deposit-options.php:41
+#: assets/js/blocks-checkout.js:167
+msgid "Pay Deposit"
+msgstr ""
+
+#. translators: 1: deposit amount, 2: deposit percentage, 3: shipping/tax/fees amount
+#: templates/checkout-deposit-options.php:54
+msgid "Includes %1$s deposit (%2$s%%) + %3$s shipping, tax & fees"
+msgstr ""
+
+#. translators: 1: deposit amount, 2: shipping/tax/fees amount
+#: templates/checkout-deposit-options.php:62
+msgid "Includes %1$s deposit + %2$s shipping, tax & fees"
+msgstr ""
+
+#. translators: %s: remaining balance amount
+#: templates/checkout-deposit-options.php:75
+#: templates/product-deposit-options.php:83
+#: assets/js/blocks-checkout.js:136
+msgid "Remaining balance: %s"
+msgstr ""
+
+#: templates/checkout-deposit-options.php:93
+#: templates/product-deposit-options.php:104
+#: assets/js/blocks-checkout.js:175
+msgid "Pay Full Amount"
+msgstr ""
+
+#. translators: %d: number of installments
+#: templates/product-deposit-options.php:39
+msgid "Pay in %d installments"
+msgstr ""
+
+#: templates/product-deposit-options.php:64
+msgid "due today"
+msgstr ""
+
+#. translators: 1: number of remaining payments, 2: remaining total
+#: templates/product-deposit-options.php:76
+msgid "Then %1$d payments totaling %2$s"
+msgstr ""
+
+#: assets/js/admin.js:83
+#: assets/js/admin.js:117
+msgid "Percentage deposit cannot exceed 100%."
+msgstr ""
+
+#: assets/js/admin.js:88
+msgid "Deposit amount cannot be negative."
+msgstr ""
+
+#: assets/js/admin.js:105
+msgid "Please select a category."
+msgstr ""
+
+#: assets/js/admin.js:111
+msgid "Please enter a valid deposit amount."
+msgstr ""
+
+#. translators: 1: deposit amount, 2: deposit percentage.
+#: assets/js/blocks-checkout.js:144
+msgid "Includes %1$s deposit (%2$s%%) plus shipping, tax & fees"
+msgstr ""
+
+#. translators: %s: deposit amount.
+#: assets/js/blocks-checkout.js:151
+msgid "Includes %s deposit plus shipping, tax & fees"
+msgstr ""
+
+#. translators: %s: deposit amount due today.
+#: assets/js/blocks-checkout.js:221
+msgid "A deposit option is available at checkout. Pay %s now and the rest later."
+msgstr ""

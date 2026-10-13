@@ -50,6 +50,7 @@ class MyAccountHandler {
 						<th><?php esc_html_e( 'Payment', 'deposet' ); ?></th>
 						<th><?php esc_html_e( 'Payment Method', 'deposet' ); ?></th>
 						<th><?php esc_html_e( 'Amount', 'deposet' ); ?></th>
+						<th><?php esc_html_e( 'Due Date', 'deposet' ); ?></th>
 						<th><?php esc_html_e( 'Status', 'deposet' ); ?></th>
 						<th><?php esc_html_e( 'Action', 'deposet' ); ?></th>
 					</tr>
@@ -82,6 +83,12 @@ class MyAccountHandler {
 							<td><?php echo esc_html( $payment['title'] ); ?></td>
 							<td><?php echo esc_html( $payment_method ?: '—' ); ?></td>
 							<td><?php echo wp_kses_post( wc_price( $amount, array( 'currency' => $payment_order->get_currency() ) ) ); ?></td>
+							<td>
+								<?php
+								$due = isset( $payment['due_date'] ) ? $payment['due_date'] : '';
+								echo $due ? esc_html( date_i18n( wc_date_format(), strtotime( $due ) ) ) : '&mdash;';
+								?>
+							</td>
 							<td>
 								<span class="deposet-status <?php echo esc_attr( $payment_order->get_status() ); ?>">
 									<?php echo esc_html( $status ); ?>

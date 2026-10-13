@@ -11,6 +11,14 @@ use Deposet\Helpers\PartialPaymentHelper;
 
 defined( 'ABSPATH' ) || exit;
 
+// This admin list-table reads $_GET / $_REQUEST only for filtering, sorting,
+// searching and view counts: read-only navigation parameters with no state
+// change. Bulk actions are processed through the WordPress core
+// `handle_bulk_actions-*` hook, which verifies the bulk nonce before our
+// handler runs. Nonce verification is therefore not applicable to these reads.
+// phpcs:disable WordPress.Security.NonceVerification.Recommended
+// phpcs:disable WordPress.Security.NonceVerification.Missing
+
 /**
  * PartialPaymentsListTable class.
  */
@@ -154,7 +162,7 @@ class PartialPaymentsListTable {
 					break;
 			}
 		} catch ( Exception $e ) {
-			echo 'Error loading order data';
+			echo esc_html__( 'Error loading order data.', 'deposet' );
 		}
 	}
 
@@ -304,7 +312,7 @@ class PartialPaymentsListTable {
 
 		$order_statuses = wc_get_order_statuses();
 		$number = isset( $_REQUEST['changed'] ) ? absint( $_REQUEST['changed'] ) : 0;
-		$bulk_action = wc_clean( wp_unslash( $_REQUEST['bulk_action'] ) );
+		$bulk_action = sanitize_text_field( wp_unslash( $_REQUEST['bulk_action'] ) );
 
 		foreach ( $order_statuses as $slug => $name ) {
 			if ( 'marked_' . str_replace( 'wc-', '', $slug ) === $bulk_action ) {
@@ -483,7 +491,7 @@ class PartialPaymentsListTable {
 			return $query;
 		}
 
-		return wc_clean( wp_unslash( sanitize_text_field( $_GET['s'] ) ) );
+		return sanitize_text_field( wp_unslash( $_GET['s'] ) );
 	}
 
 	/**
@@ -509,7 +517,7 @@ class PartialPaymentsListTable {
 			return;
 		}
 
-		$search_term = wc_clean( wp_unslash( sanitize_text_field( $_GET['s'] ) ) );
+		$search_term = sanitize_text_field( wp_unslash( $_GET['s'] ) );
 		$post_ids = $this->search_orders( $search_term );
 
 		if ( ! empty( $post_ids ) ) { 
@@ -538,7 +546,9 @@ class PartialPaymentsListTable {
 			$post_ids[] = absint( $search_term );
 		}
 
-		// Search by customer name or email
+		// Search by customer name or email across order meta. No WP API equivalent
+		// for this cross-meta search; results are request-scoped.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$customer_results = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT DISTINCT p.ID FROM {$wpdb->posts} p
@@ -560,7 +570,9 @@ class PartialPaymentsListTable {
 			$post_ids[] = $result->ID;
 		}
 
-		// Search by parent order ID
+		// Search by parent order ID stored in meta. No WP API equivalent; results
+		// are request-scoped.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$parent_results = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT DISTINCT p.ID FROM {$wpdb->posts} p
@@ -593,6 +605,8 @@ class PartialPaymentsListTable {
 		$order_statuses = wc_get_order_statuses();
 
 		foreach ( $order_statuses as $status => $label ) {
+			// Per-status counts for the list-table view tabs. Request-scoped.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$count = $wpdb->get_var( $wpdb->prepare(
 				"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'deposet_payment' AND post_status = %s",
 				$status
