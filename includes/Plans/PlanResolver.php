@@ -17,6 +17,7 @@ namespace Deposet\Plans;
 
 use Deposet\Helpers\Utilities;
 use Deposet\Plans\PlanRepository;
+use Deposet\Install\Migration;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,6 +25,19 @@ defined( 'ABSPATH' ) || exit;
  * PlanResolver class.
  */
 class PlanResolver {
+
+	/**
+	 * Whether the legacy (pre-Plans) resolution should still be used.
+	 *
+	 * Once the Plans migration has run, Deposit Rules are the single source of
+	 * truth: a product with no matching rule has no deposit. Before that, the
+	 * legacy global/category/per-product options keep behaving as they did.
+	 *
+	 * @return bool
+	 */
+	private static function use_legacy_fallback() {
+		return ! get_option( Migration::FLAG );
+	}
 
 	/**
 	 * Whether deposits are enabled/available for a given product.
@@ -71,20 +85,19 @@ class PlanResolver {
 			return true;
 		}
 
-		$product_id     = $product->get_id();
-		$global_enabled = get_option( 'deposet_enable', 'no' );
-
 		// A matching (all-scope) plan applies, with its exclusion list respected.
 		if ( self::match_product_plan( $product ) ) {
 			return true;
 		}
 
-		// Legacy override explicitly disabling this product.
-		if ( 'no' === get_post_meta( $product_id, '_deposet_enable', true ) ) {
+		// No rule matches this product. Without the legacy fallback that means
+		// no deposit, rather than silently applying the global default amount.
+		if ( ! self::use_legacy_fallback() ) {
 			return false;
 		}
 
-		return ( 'yes' === $global_enabled );
+		// Legacy override explicitly disabling this product.
+		return 'no' !== get_post_meta( $product->get_id(), '_deposet_enable', true );
 	}
 
 	/**
@@ -107,6 +120,10 @@ class PlanResolver {
 		$plan = self::match_product_plan( $product );
 		if ( $plan && in_array( $plan['scope'], array( 'products', 'categories' ), true ) ) {
 			return true;
+		}
+
+		if ( ! self::use_legacy_fallback() ) {
+			return false;
 		}
 
 		// Legacy per-product override explicitly enabling deposits.
@@ -537,6 +554,9 @@ class PlanResolver {
 		if ( $plan && in_array( $plan['type'], array( 'fixed', 'percentage' ), true ) && '' !== (string) $plan['amount'] ) {
 			$deposit_type   = $plan['type'];
 			$deposit_amount = $plan['amount'];
+		} elseif ( ! self::use_legacy_fallback() ) {
+			// No rule covers this cart, so there is no checkout-wide deposit.
+			return false;
 		} else {
 			// Fallback to legacy global settings.
 			$deposit_type   = get_option( 'deposet_type', 'percentage' );
@@ -646,6 +666,11 @@ class PlanResolver {
 		$plan = self::match_product_plan( $product );
 		if ( $plan && in_array( $plan['type'], array( 'fixed', 'percentage' ), true ) && '' !== $plan['amount'] ) {
 			return array( $plan['type'], $plan['amount'] );
+		}
+
+		// No usable rule: no deposit, instead of the global default amount.
+		if ( ! self::use_legacy_fallback() ) {
+			return array( '', 0 );
 		}
 
 		$product_id     = $product->get_id();

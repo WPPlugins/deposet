@@ -17,7 +17,18 @@ class PaymentSchedule {
 	/**
 	 * Constructor.
 	 */
+	/**
+	 * Ids of orders whose checkout request is still in flight.
+	 *
+	 * @var int[]
+	 */
+	private static $orders_in_checkout = array();
+
 	public function __construct() {
+		// Note which orders are mid-checkout, before any gateway runs.
+		add_action( 'woocommerce_checkout_order_processed', array( $this, 'mark_order_in_checkout' ), 1 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'mark_order_in_checkout' ), 1 );
+
 		// Handle order status changes for both parent and sub orders
 		add_action( 'woocommerce_order_status_changed', array( $this, 'handle_order_status_change' ), 10, 3 );
 		
@@ -50,6 +61,23 @@ class PaymentSchedule {
 		// Handle checkout order processing
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'handle_checkout_order_processed' ), 10, 1 );
 		
+	}
+
+	/**
+	 * Record that an order is being created by a checkout request right now.
+	 *
+	 * Fired before the gateway runs, by both the classic checkout and the Store
+	 * API, so anything that happens to the order later in the same request is part
+	 * of that checkout rather than a shop manager's own action.
+	 *
+	 * @param int|\WC_Order $order Order id (classic checkout) or object (Store API).
+	 */
+	public function mark_order_in_checkout( $order ) {
+		$order = is_numeric( $order ) ? wc_get_order( $order ) : $order;
+
+		if ( $order instanceof \WC_Order && ! in_array( $order->get_id(), self::$orders_in_checkout, true ) ) {
+			self::$orders_in_checkout[] = $order->get_id();
+		}
 	}
 
 	/**
@@ -586,6 +614,16 @@ class PaymentSchedule {
 		}
 
 		if ( 'yes' !== $order->get_meta( '_deposet_order' ) ) {
+			return;
+		}
+
+		// A status change made during the order's own checkout request is not
+		// evidence of payment. Gateways that collect later move the order straight
+		// to Processing with nothing taken - Cash on Delivery does exactly this,
+		// noting "Payment to be made upon delivery". Gateways that really did take
+		// the money announce it separately through woocommerce_payment_complete,
+		// which is handled above, so nothing is lost by stepping aside here.
+		if ( in_array( $order->get_id(), self::$orders_in_checkout, true ) ) {
 			return;
 		}
 

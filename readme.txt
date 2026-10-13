@@ -4,7 +4,7 @@ Tags: deposits, partial payments, payment plans, installments, down payment
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 WC requires at least: 5.0
 WC tested up to: 10.2
 License: GPLv2 or later
@@ -135,6 +135,10 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 
 == Changelog ==
 
+= 1.1.4 =
+* Fix: Cash on Delivery marked the deposit as paid at checkout even though no money had been taken. The 1.1.3 fix covered Direct Bank Transfer and Cheque, which leave the order On hold, but Cash on Delivery sends it straight to Processing and Deposet was reading that as confirmation of payment. A deposit is now settled only when the gateway reports a payment, or when the order is moved to a paid status outside of the checkout itself.
+* Tweak: Deposit Rules are now the single source of truth once the Plans migration has run. A product or cart with no matching rule no longer falls back to the old global deposit settings, which could apply a deposit no rule had asked for. Stores upgrading from earlier versions keep a "Store Default Deposit" rule covering everything that previously had one.
+
 = 1.1.3 =
 * New: "Deposit Calculation Base" setting (Deposet > Settings > Deposit Settings) controls whether deposits are calculated from the product subtotal only, or from the full order total including shipping, tax and fees. It applies to both the checkout-wide deposit option and per-product deposit rules. The default stays on product subtotal, so existing stores keep charging exactly what they charge today.
 * Fix: The checkout payment options showed amounts that did not match what was charged. "Pay Full Amount" showed the product subtotal instead of the real order total, and "Pay Deposit" showed only the deposit while the checkout took the deposit plus shipping and tax. Both now show the amount that will actually be taken, with a short breakdown when shipping and tax are charged upfront.
@@ -177,6 +181,9 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.4 =
+Fixes Cash on Delivery orders recording a deposit as paid before any money is taken. Recommended for every store that offers Cash on Delivery.
 
 = 1.1.3 =
 Adds a Deposit Calculation Base setting and corrects the amounts shown at checkout so they match what is actually charged; existing stores keep their current behaviour by default. Also fixes deposit payment orders being marked Completed and Paid before payment is received, which matters for Direct Bank Transfer, Cheque, and Cash on Delivery.
