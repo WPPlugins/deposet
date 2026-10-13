@@ -468,6 +468,12 @@ class PaymentSchedule {
 				}
 			}
 
+			// The sub orders found so far only tell part of the story while the
+			// schedule is still being built, so check every scheduled payment too.
+			if ( $all_completed && $this->has_unsettled_scheduled_payment( $parent_order ) ) {
+				$all_completed = false;
+			}
+
 			// Determine parent order status based on sub order statuses
 			if ( $all_completed ) {
 				// All sub orders completed - use WooCommerce default behavior
@@ -508,6 +514,38 @@ class PaymentSchedule {
 		} finally {
 			$updating_orders = array_diff( $updating_orders, array( $parent_order->get_id() ) );
 		}
+	}
+
+	/**
+	 * Whether any payment in the order's schedule is still unpaid.
+	 *
+	 * A scheduled payment counts as unpaid when its sub order has not been
+	 * created yet, can no longer be found, or is not completed. This keeps an
+	 * order with an outstanding balance from ever being treated as fully paid.
+	 *
+	 * @param \WC_Order $parent_order Parent order.
+	 * @return bool
+	 */
+	private function has_unsettled_scheduled_payment( $parent_order ) {
+		$schedule = $parent_order->get_meta( '_deposet_payment_schedule', true );
+
+		if ( ! is_array( $schedule ) ) {
+			return false;
+		}
+
+		foreach ( $schedule as $payment ) {
+			if ( ! is_array( $payment ) || (float) ( $payment['total'] ?? 0 ) <= 0 ) {
+				continue;
+			}
+
+			$sub_order = ! empty( $payment['id'] ) ? wc_get_order( $payment['id'] ) : false;
+
+			if ( ! $sub_order || 'completed' !== $sub_order->get_status() ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -808,6 +846,10 @@ class PaymentSchedule {
 						$all_payments_complete = false;
 						break;
 					}
+				}
+
+				if ( $all_payments_complete && $this->has_unsettled_scheduled_payment( $order ) ) {
+					$all_payments_complete = false;
 				}
 
 				if ( ! $all_payments_complete ) {

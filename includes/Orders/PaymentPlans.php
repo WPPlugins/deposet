@@ -35,54 +35,10 @@ class PaymentPlans {
 	 * Send payment reminders (cron).
 	 */
 	public function send_payment_reminder() {
-		$this->remind_remaining_balance();
+		// Only payments with a due date are reminded. A plain deposit balance has
+		// no due date (it may be due on arrival or on delivery), so reminding
+		// about it on a fixed schedule would ask customers to pay too early.
 		$this->remind_due_installments();
-	}
-
-	/**
-	 * Remind customers about a single remaining balance (non-installment deposits).
-	 */
-	private function remind_remaining_balance() {
-		$orders = wc_get_orders(
-			array(
-				'status'     => 'partially-paid',
-				'limit'      => 50,
-				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-					array(
-						'key'     => '_deposet_order',
-						'value'   => 'yes',
-						'compare' => '=',
-					),
-					array(
-						'key'     => '_deposet_remaining_paid',
-						'value'   => 'no',
-						'compare' => '=',
-					),
-				),
-			)
-		);
-
-		foreach ( $orders as $order ) {
-			// Installment orders are reminded per-installment instead.
-			if ( 'yes' === $order->get_meta( '_deposet_is_installment_plan' ) ) {
-				continue;
-			}
-
-			$remaining_amount = $order->get_meta( '_deposet_total_remaining', true );
-
-			if ( $remaining_amount <= 0 ) {
-				continue;
-			}
-
-			$last_reminder     = (int) $order->get_meta( '_deposet_last_reminder', true );
-			$reminder_interval = 7 * DAY_IN_SECONDS;
-
-			if ( ! $last_reminder || ( time() - $last_reminder ) > $reminder_interval ) {
-				$this->send_reminder_email( $order );
-				$order->update_meta_data( '_deposet_last_reminder', time() );
-				$order->save();
-			}
-		}
 	}
 
 	/**

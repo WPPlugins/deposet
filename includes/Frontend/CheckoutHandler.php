@@ -243,12 +243,13 @@ class CheckoutHandler {
 				
 				$order->save();
 
-				// Add order note.
+				// Add order note. This runs before the gateway takes any money, so it
+				// records the schedule only - the payment is confirmed separately.
 				$deposit_type_text = $is_checkout_deposit ? __( 'Checkout', 'deposet' ) : __( 'Product', 'deposet' );
 				$order->add_order_note(
 					sprintf(
 						/* translators: 1: Deposit type, 2: Deposit amount, 3: Remaining amount */
-						__( '%1$s deposit payment received: %2$s. Remaining balance: %3$s', 'deposet' ),
+						__( '%1$s deposit schedule created: %2$s due now, %3$s remaining. Awaiting payment confirmation from the payment gateway.', 'deposet' ),
 						$deposit_type_text,
 						wc_price( $total_deposit_paid ),
 						wc_price( $total_remaining )

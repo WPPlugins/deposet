@@ -51,9 +51,25 @@ class PaymentReminder extends \WC_Email {
 		$this->placeholders['{order_number}'] = $this->object->get_order_number();
 		$this->placeholders['{site_title}'] = get_bloginfo( 'name' );
 
-		// Add payment link
+		// Add payment link. A parent order cannot be paid once its deposit is in,
+		// so send the customer to its first unpaid payment order instead.
+		$payable_order = $this->object;
+
+		if ( 'deposet_payment' !== $this->object->get_type() ) {
+			$unpaid = wc_get_orders( array(
+				'parent' => $this->object->get_id(),
+				'type'   => 'deposet_payment',
+				'status' => array( 'pending', 'failed', 'on-hold' ),
+				'limit'  => 1,
+			) );
+
+			if ( ! empty( $unpaid ) ) {
+				$payable_order = $unpaid[0];
+			}
+		}
+
 		$payment_link_text = __( 'Pay Now', 'deposet' );
-		$this->placeholders['{payment_link}'] = '<a href="' . esc_url( $this->object->get_checkout_payment_url() ) . '">' . $payment_link_text . '</a>';
+		$this->placeholders['{payment_link}'] = '<a href="' . esc_url( $payable_order->get_checkout_payment_url() ) . '">' . $payment_link_text . '</a>';
 
 		// Add remaining amount
 		$remaining_amount = $this->object->get_meta( '_deposet_total_remaining', true );

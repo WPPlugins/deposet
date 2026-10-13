@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Deposits & Partial Payments for WooCommerce - Deposet 1.1.4\n"
+"Project-Id-Version: Deposits & Partial Payments for WooCommerce - Deposet 1.1.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/deposet\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-13T05:09:46+00:00\n"
+"POT-Creation-Date: 2026-10-13T17:35:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: deposet\n"
@@ -164,7 +164,7 @@ msgstr ""
 #: includes/Admin/OrderDetailsMetaBox.php:76
 #: includes/Admin/PlansAdmin.php:317
 #: includes/Admin/PlansAdmin.php:458
-#: includes/Frontend/MyAccountHandler.php:52
+#: includes/Frontend/MyAccountHandler.php:96
 msgid "Amount"
 msgstr ""
 
@@ -215,12 +215,12 @@ msgid "No partial payments found for this order."
 msgstr ""
 
 #: includes/Admin/OrderDetailsMetaBox.php:67
-#: includes/Frontend/MyAccountHandler.php:49
+#: includes/Frontend/MyAccountHandler.php:93
 msgid "ID"
 msgstr ""
 
 #: includes/Admin/OrderDetailsMetaBox.php:70
-#: includes/Frontend/MyAccountHandler.php:50
+#: includes/Frontend/MyAccountHandler.php:94
 msgid "Payment"
 msgstr ""
 
@@ -232,7 +232,7 @@ msgstr ""
 #: includes/Admin/PartialPaymentsListTable.php:86
 #: includes/Admin/PlansAdmin.php:416
 #: includes/Admin/PlansAdmin.php:461
-#: includes/Frontend/MyAccountHandler.php:54
+#: includes/Frontend/MyAccountHandler.php:98
 msgid "Status"
 msgstr ""
 
@@ -300,7 +300,7 @@ msgstr ""
 #: includes/Admin/PartialPaymentsListTable.php:354
 #: includes/Admin/PlansAdmin.php:370
 #: includes/Frontend/CartHandler.php:304
-#: includes/Frontend/CheckoutHandler.php:498
+#: includes/Frontend/CheckoutHandler.php:499
 #: includes/Orders/PaymentSchedule.php:97
 msgid "Deposit"
 msgstr ""
@@ -773,119 +773,123 @@ msgstr ""
 msgid "This email is sent to customers when their deposit payment is received."
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:59
-msgid "Pay Remaining Balance"
+#: includes/Emails/DepositConfirmation.php:71
+msgid "View your payment schedule"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:150
+#: includes/Emails/DepositConfirmation.php:74
+msgid "Pay the remaining balance"
+msgstr ""
+
+#: includes/Emails/DepositConfirmation.php:165
 msgid "Deposit Payment Received"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:159
+#: includes/Emails/DepositConfirmation.php:174
 msgid "Your {site_title} deposit payment received - Order #{order_number}"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:168
-msgid "Thank you for your deposit payment. Your order is now being processed."
+#: includes/Emails/DepositConfirmation.php:183
+msgid "Thank you, we have received your deposit payment."
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:177
-msgid "To pay the remaining balance, please visit: {payment_link}"
+#: includes/Emails/DepositConfirmation.php:192
+msgid "The remaining balance is not due now. When it is time to pay it, you can do so here: {payment_link}"
 msgstr ""
 
 #. translators: %s: Available placeholders list
-#: includes/Emails/DepositConfirmation.php:187
+#: includes/Emails/DepositConfirmation.php:202
 #: includes/Emails/FinalPayment.php:158
-#: includes/Emails/PaymentReminder.php:184
+#: includes/Emails/PaymentReminder.php:200
 msgid "Available placeholders: %s"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:193
+#: includes/Emails/DepositConfirmation.php:208
 #: includes/Emails/FinalPayment.php:164
-#: includes/Emails/PaymentReminder.php:190
+#: includes/Emails/PaymentReminder.php:206
 msgid "Enable/Disable"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:195
+#: includes/Emails/DepositConfirmation.php:210
 #: includes/Emails/FinalPayment.php:166
-#: includes/Emails/PaymentReminder.php:192
+#: includes/Emails/PaymentReminder.php:208
 msgid "Enable this email notification"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:199
+#: includes/Emails/DepositConfirmation.php:214
 #: includes/Emails/FinalPayment.php:170
-#: includes/Emails/PaymentReminder.php:196
+#: includes/Emails/PaymentReminder.php:212
 msgid "Subject"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:206
+#: includes/Emails/DepositConfirmation.php:221
 #: includes/Emails/FinalPayment.php:177
-#: includes/Emails/PaymentReminder.php:203
+#: includes/Emails/PaymentReminder.php:219
 msgid "Email Heading"
 msgstr ""
 
 #. translators: %s: Placeholder text
-#: includes/Emails/DepositConfirmation.php:209
+#: includes/Emails/DepositConfirmation.php:224
 #: includes/Emails/FinalPayment.php:180
-#: includes/Emails/PaymentReminder.php:206
+#: includes/Emails/PaymentReminder.php:222
 msgid "Main heading contained within the email. <code>%s</code>."
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:214
+#: includes/Emails/DepositConfirmation.php:229
 #: includes/Emails/FinalPayment.php:185
-#: includes/Emails/PaymentReminder.php:211
+#: includes/Emails/PaymentReminder.php:227
 msgid "Email Text"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:221
-#: includes/Emails/PaymentReminder.php:218
+#: includes/Emails/DepositConfirmation.php:236
+#: includes/Emails/PaymentReminder.php:234
 msgid "Payment Text"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:223
-#: includes/Emails/PaymentReminder.php:220
+#: includes/Emails/DepositConfirmation.php:238
+#: includes/Emails/PaymentReminder.php:236
 msgid "Text that appears with payment link"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:229
+#: includes/Emails/DepositConfirmation.php:244
 #: includes/Emails/FinalPayment.php:192
-#: includes/Emails/PaymentReminder.php:226
+#: includes/Emails/PaymentReminder.php:242
 msgid "Additional Content"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:231
+#: includes/Emails/DepositConfirmation.php:246
 #: includes/Emails/FinalPayment.php:194
-#: includes/Emails/PaymentReminder.php:228
+#: includes/Emails/PaymentReminder.php:244
 msgid "Text to appear below the main email content."
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:232
+#: includes/Emails/DepositConfirmation.php:247
 #: includes/Emails/FinalPayment.php:195
-#: includes/Emails/PaymentReminder.php:229
+#: includes/Emails/PaymentReminder.php:245
 msgid "N/A"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:237
+#: includes/Emails/DepositConfirmation.php:252
 #: includes/Emails/FinalPayment.php:200
-#: includes/Emails/PaymentReminder.php:234
+#: includes/Emails/PaymentReminder.php:250
 msgid "Email Type"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:242
+#: includes/Emails/DepositConfirmation.php:257
 #: includes/Emails/FinalPayment.php:205
-#: includes/Emails/PaymentReminder.php:239
+#: includes/Emails/PaymentReminder.php:255
 msgid "Plain Text"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:243
+#: includes/Emails/DepositConfirmation.php:258
 #: includes/Emails/FinalPayment.php:206
-#: includes/Emails/PaymentReminder.php:240
+#: includes/Emails/PaymentReminder.php:256
 msgid "HTML"
 msgstr ""
 
-#: includes/Emails/DepositConfirmation.php:244
+#: includes/Emails/DepositConfirmation.php:259
 #: includes/Emails/FinalPayment.php:207
-#: includes/Emails/PaymentReminder.php:241
+#: includes/Emails/PaymentReminder.php:257
 msgid "Multipart"
 msgstr ""
 
@@ -910,7 +914,7 @@ msgid "Thank you! Your final payment has been received and your order is now com
 msgstr ""
 
 #: includes/Emails/PaymentReminder.php:22
-#: includes/Emails/PaymentReminder.php:147
+#: includes/Emails/PaymentReminder.php:163
 msgid "Payment Reminder"
 msgstr ""
 
@@ -918,19 +922,19 @@ msgstr ""
 msgid "This email is sent to customers as a reminder to pay their remaining balance."
 msgstr ""
 
-#: includes/Emails/PaymentReminder.php:55
+#: includes/Emails/PaymentReminder.php:71
 msgid "Pay Now"
 msgstr ""
 
-#: includes/Emails/PaymentReminder.php:156
+#: includes/Emails/PaymentReminder.php:172
 msgid "Payment Reminder - Order #{order_number}"
 msgstr ""
 
-#: includes/Emails/PaymentReminder.php:165
+#: includes/Emails/PaymentReminder.php:181
 msgid "This is a friendly reminder that you have a remaining balance of {remaining_amount} for your order #{order_number}."
 msgstr ""
 
-#: includes/Emails/PaymentReminder.php:174
+#: includes/Emails/PaymentReminder.php:190
 msgid "Please complete your payment by clicking the following link: {payment_link}"
 msgstr ""
 
@@ -1042,81 +1046,99 @@ msgstr ""
 msgid "Future Payments"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:247
+#: includes/Frontend/CheckoutHandler.php:248
 msgid "Checkout"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:247
+#: includes/Frontend/CheckoutHandler.php:248
 msgid "Product"
 msgstr ""
 
 #. translators: 1: Deposit type, 2: Deposit amount, 3: Remaining amount
-#: includes/Frontend/CheckoutHandler.php:251
-msgid "%1$s deposit payment received: %2$s. Remaining balance: %3$s"
+#: includes/Frontend/CheckoutHandler.php:252
+msgid "%1$s deposit schedule created: %2$s due now, %3$s remaining. Awaiting payment confirmation from the payment gateway."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/Frontend/CheckoutHandler.php:262
+#: includes/Frontend/CheckoutHandler.php:263
 msgid "Deposet: Error processing deposit - %s"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/Frontend/CheckoutHandler.php:341
+#: includes/Frontend/CheckoutHandler.php:342
 #: includes/Orders/DeposetOrder.php:507
 msgid "Deposit Payment for order %s"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/Frontend/CheckoutHandler.php:344
+#: includes/Frontend/CheckoutHandler.php:345
 #: includes/Orders/DeposetOrder.php:510
 msgid "Remaining Payment for order %s"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:346
+#: includes/Frontend/CheckoutHandler.php:347
 msgid "Installment Payment"
 msgstr ""
 
 #. translators: 1: installment label, 2: order number
-#: includes/Frontend/CheckoutHandler.php:348
+#: includes/Frontend/CheckoutHandler.php:349
 msgid "%1$s for order %2$s"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/Frontend/CheckoutHandler.php:351
+#: includes/Frontend/CheckoutHandler.php:352
 #: includes/Orders/DeposetOrder.php:513
 msgid "Partial Payment for order %s"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:453
+#: includes/Frontend/CheckoutHandler.php:454
 msgid "Deposit amount:"
 msgstr ""
 
-#: includes/Frontend/CheckoutHandler.php:457
+#: includes/Frontend/CheckoutHandler.php:458
 msgid "Future payment:"
 msgstr ""
 
-#: includes/Frontend/MyAccountHandler.php:44
+#: includes/Frontend/MyAccountHandler.php:67
 msgid "Partial Payment Details"
 msgstr ""
 
-#: includes/Frontend/MyAccountHandler.php:51
+#. translators: 1: amount paid, 2: remaining balance
+#: includes/Frontend/MyAccountHandler.php:75
+msgid "Your deposit of %1$s has been received. The remaining balance of %2$s is not due now - no further payment is needed today."
+msgstr ""
+
+#. translators: %s: amount paid
+#: includes/Frontend/MyAccountHandler.php:82
+msgid "Your payment of %s has been received."
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:95
 msgid "Payment Method"
 msgstr ""
 
-#: includes/Frontend/MyAccountHandler.php:53
+#: includes/Frontend/MyAccountHandler.php:97
 msgid "Due Date"
 msgstr ""
 
-#: includes/Frontend/MyAccountHandler.php:55
+#: includes/Frontend/MyAccountHandler.php:99
 msgid "Action"
 msgstr ""
 
-#: includes/Frontend/MyAccountHandler.php:100
+#: includes/Frontend/MyAccountHandler.php:146
+msgid "Due later"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:152
+msgid "Pay balance"
+msgstr ""
+
+#: includes/Frontend/MyAccountHandler.php:153
 msgid "Pay"
 msgstr ""
 
-#: includes/Frontend/MyAccountHandler.php:103
-#: includes/Orders/PaymentSchedule.php:481
+#: includes/Frontend/MyAccountHandler.php:157
+#: includes/Orders/PaymentSchedule.php:487
 msgid "Completed"
 msgstr ""
 
@@ -1289,34 +1311,34 @@ msgstr ""
 msgid "No partial payments created yet. Order status set to Pending."
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:481
+#: includes/Orders/PaymentSchedule.php:487
 msgid "Processing"
 msgstr ""
 
 #. translators: %s: Order status
-#: includes/Orders/PaymentSchedule.php:485
+#: includes/Orders/PaymentSchedule.php:491
 msgid "All partial payments completed. Order status set to %s (WooCommerce default behavior)."
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:496
+#: includes/Orders/PaymentSchedule.php:502
 msgid "Partial payments received. Order status set to Partially Paid."
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:501
+#: includes/Orders/PaymentSchedule.php:507
 msgid "No partial payments received yet. Order status set to Pending."
 msgstr ""
 
 #. translators: %s: deposit amount
-#: includes/Orders/PaymentSchedule.php:664
+#: includes/Orders/PaymentSchedule.php:702
 msgid "Deposit payment of %s confirmed. Deposit payment order marked as Completed."
 msgstr ""
 
 #. translators: 1: Payment type, 2: Amount
-#: includes/Orders/PaymentSchedule.php:689
+#: includes/Orders/PaymentSchedule.php:727
 msgid "%1$s payment completed: %2$s"
 msgstr ""
 
-#: includes/Orders/PaymentSchedule.php:908
+#: includes/Orders/PaymentSchedule.php:950
 msgid "Order converted to Partially Paid due to pending partial payments."
 msgstr ""
 

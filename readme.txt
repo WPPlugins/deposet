@@ -4,7 +4,7 @@ Tags: deposits, partial payments, payment plans, installments, down payment
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 WC requires at least: 5.0
 WC tested up to: 10.2
 License: GPLv2 or later
@@ -135,6 +135,14 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 
 == Changelog ==
 
+= 1.1.5 =
+* Fix: The order-received (thank-you) page showed a Pay button for the remaining balance straight after the deposit was paid, which read as if a second payment was needed. The thank-you page now confirms the deposit and shows the balance as due later. Customers can still pay the balance from My Account, where the button now reads "Pay balance".
+* Fix: The Deposit Confirmation email linked to the parent order's payment page and suggested the balance was due right away. It now says the balance is not due yet and links to the customer's payment schedule (or to the balance payment page for guest orders).
+* Fix: The "Pay Now" link in the Payment Reminder email pointed at the parent order, which cannot be paid once the deposit is in. It now opens the payment page for the next unpaid payment.
+* Tweak: Payment reminders are sent only for payments that have a due date, such as installments. A plain deposit balance has no due date, so it is not reminded on a fixed schedule (it never actually was, because of a query that matched no orders - that dead code has been removed).
+* Fix: An order could briefly be set to Processing with "All partial payments completed" while a balance was still outstanding, if the deposit was confirmed before the balance payment order was found. An order is now treated as fully paid only when every scheduled payment is completed.
+* Tweak: The checkout order note "deposit payment received" was written before the payment gateway ran, so it was not proof of payment. It now reads "deposit schedule created ... Awaiting payment confirmation from the payment gateway."
+
 = 1.1.4 =
 * Fix: Cash on Delivery marked the deposit as paid at checkout even though no money had been taken. The 1.1.3 fix covered Direct Bank Transfer and Cheque, which leave the order On hold, but Cash on Delivery sends it straight to Processing and Deposet was reading that as confirmation of payment. A deposit is now settled only when the gateway reports a payment, or when the order is moved to a paid status outside of the checkout itself.
 * Tweak: Deposit Rules are now the single source of truth once the Plans migration has run. A product or cart with no matching rule no longer falls back to the old global deposit settings, which could apply a deposit no rule had asked for. Stores upgrading from earlier versions keep a "Store Default Deposit" rule covering everything that previously had one.
@@ -181,6 +189,9 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Stops the thank-you page and deposit email from prompting customers to pay the balance right after their deposit, and keeps orders with an outstanding balance from being shown as fully paid.
 
 = 1.1.4 =
 Fixes Cash on Delivery orders recording a deposit as paid before any money is taken. Recommended for every store that offers Cash on Delivery.

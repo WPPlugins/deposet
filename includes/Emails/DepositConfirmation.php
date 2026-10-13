@@ -54,12 +54,27 @@ class DepositConfirmation extends \WC_Email {
 		$this->placeholders['{order_number}'] = $this->object->get_order_number();
 		$this->placeholders['{site_title}'] = get_bloginfo( 'name' );
 
-		// Add payment link if order is partially paid
-		if ( 'partially-paid' === $this->object->get_status() ) {
-			$payment_link_text = __( 'Pay Remaining Balance', 'deposet' );
-			$this->placeholders['{payment_link}'] = '<a href="' . esc_url( $this->object->get_checkout_payment_url() ) . '">' . $payment_link_text . '</a>';
-		} else {
-			$this->placeholders['{payment_link}'] = '';
+		// Point customers to where the balance is managed, not to an immediate
+		// payment: the parent order itself is never payable once the deposit is in.
+		$this->placeholders['{payment_link}'] = '';
+
+		$balance_orders = wc_get_orders( array(
+			'parent' => $this->object->get_id(),
+			'type'   => 'deposet_payment',
+			'status' => array( 'pending', 'failed', 'on-hold' ),
+			'limit'  => 1,
+		) );
+
+		if ( ! empty( $balance_orders ) ) {
+			if ( $this->object->get_customer_id() ) {
+				$link_url  = $this->object->get_view_order_url();
+				$link_text = __( 'View your payment schedule', 'deposet' );
+			} else {
+				$link_url  = $balance_orders[0]->get_checkout_payment_url();
+				$link_text = __( 'Pay the remaining balance', 'deposet' );
+			}
+
+			$this->placeholders['{payment_link}'] = '<a href="' . esc_url( $link_url ) . '">' . esc_html( $link_text ) . '</a>';
 		}
 
 		$this->recipient = $this->object->get_billing_email();
@@ -165,7 +180,7 @@ class DepositConfirmation extends \WC_Email {
 	 * @return string
 	 */
 	public function get_default_email_text() {
-		return __( 'Thank you for your deposit payment. Your order is now being processed.', 'deposet' );
+		return __( 'Thank you, we have received your deposit payment.', 'deposet' );
 	}
 
 	/**
@@ -174,7 +189,7 @@ class DepositConfirmation extends \WC_Email {
 	 * @return string
 	 */
 	public function get_default_payment_text() {
-		return __( 'To pay the remaining balance, please visit: {payment_link}', 'deposet' );
+		return __( 'The remaining balance is not due now. When it is time to pay it, you can do so here: {payment_link}', 'deposet' );
 	}
 
 	/**
