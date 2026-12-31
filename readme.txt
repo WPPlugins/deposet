@@ -2,9 +2,9 @@
 Contributors: apselo
 Tags: deposits, partial payments, payment plans, installments, down payment
 Requires at least: 5.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 WC requires at least: 5.0
 WC tested up to: 10.2
 License: GPLv2 or later
@@ -135,6 +135,10 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 
 == Changelog ==
 
+= 1.1.6 =
+* Security: The Require Login and disabled user role restrictions only hid the deposit options on the product page. A shopper who was not allowed to use deposits could still submit the option directly and pay only the deposit. The restrictions are now enforced when a product is added to the cart and checked again at checkout. Thanks to Lavish Gangwar for responsibly reporting this issue.
+* Fix: With the checkout-wide deposit option, an order charged in full to a shopper who was not allowed to use deposits could still be recorded as a deposit order.
+
 = 1.1.5 =
 * Fix: The order-received (thank-you) page showed a Pay button for the remaining balance straight after the deposit was paid, which read as if a second payment was needed. The thank-you page now confirms the deposit and shows the balance as due later. Customers can still pay the balance from My Account, where the button now reads "Pay balance".
 * Fix: The Deposit Confirmation email linked to the parent order's payment page and suggested the balance was due right away. It now says the balance is not due yet and links to the customer's payment schedule (or to the balance payment page for guest orders).
@@ -189,6 +193,9 @@ Yes. Deposet is a free WooCommerce deposits and partial payments plugin. Visit [
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.6 =
+Security fix: enforces the Require Login and disabled user role restrictions when a deposit is requested. Recommended for all stores, especially those that limit who can use deposits.
 
 = 1.1.5 =
 Stops the thank-you page and deposit email from prompting customers to pay the balance right after their deposit, and keeps orders with an outstanding balance from being shown as fully paid.

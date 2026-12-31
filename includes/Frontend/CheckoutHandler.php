@@ -577,6 +577,8 @@ class CheckoutHandler {
 	 * @return float
 	 */
 	public function apply_checkout_deposit_to_total( $total, $cart ) {
+		Utilities::remember_pricing_eligibility();
+
 		// Enabled, allowed for this shopper, no per-product deposits in the cart,
 		// and the deposit option is the one in force. The selection falls back to
 		// the store default, which is what the radio buttons render pre-selected.

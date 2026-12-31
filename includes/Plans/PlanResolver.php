@@ -385,7 +385,10 @@ class PlanResolver {
 	 * Resolve the chosen deposit option (from the product form) to deposit data.
 	 *
 	 * Validates that the selected plan actually applies to the product, so a
-	 * tampered request can't apply an arbitrary plan.
+	 * tampered request can't apply an arbitrary plan, and that deposits are
+	 * available to this shopper at all (global toggle, login requirement, role
+	 * restrictions, display location) - the same check that decides whether the
+	 * options are rendered on the product page.
 	 *
 	 * @param \WC_Product $product Product object.
 	 * @param string      $option  Submitted option ('full', 'deposit', or a plan id).
@@ -399,6 +402,11 @@ class PlanResolver {
 		$option = (string) $option;
 
 		if ( '' === $option || 'full' === $option ) {
+			return false;
+		}
+
+		// Hiding the form is not enough: the field can be posted by hand.
+		if ( ! self::is_enabled_for_product( $product ) ) {
 			return false;
 		}
 

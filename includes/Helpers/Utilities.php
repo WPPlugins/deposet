@@ -758,6 +758,21 @@ class Utilities {
 	}
 
 	/**
+	 * Whether the shopper was allowed deposits when the cart was last totalled
+	 * in this request. Null until the cart has been totalled.
+	 *
+	 * @var bool|null
+	 */
+	private static $priced_with_deposits_allowed = null;
+
+	/**
+	 * Remember whether deposits were allowed when the cart was totalled.
+	 */
+	public static function remember_pricing_eligibility() {
+		self::$priced_with_deposits_allowed = self::can_user_use_deposits( get_current_user_id() );
+	}
+
+	/**
 	 * Is the checkout-wide deposit in force for an order being created?
 	 *
 	 * @param \WC_Order $order Order object.
@@ -765,6 +780,17 @@ class Utilities {
 	 */
 	public static function order_uses_checkout_deposit( $order ) {
 		if ( ! \Deposet\Plans\PlanResolver::checkout_display_enabled() ) {
+			return false;
+		}
+
+		// Follow the eligibility the cart was priced with, so the order always
+		// records what was charged. The block checkout logs a new customer in
+		// after pricing the order, so asking again here could give another answer.
+		$allowed = null !== self::$priced_with_deposits_allowed
+			? self::$priced_with_deposits_allowed
+			: self::can_user_use_deposits( get_current_user_id() );
+
+		if ( ! $allowed ) {
 			return false;
 		}
 

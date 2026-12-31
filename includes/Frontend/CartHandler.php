@@ -103,6 +103,14 @@ class CartHandler {
 	 * @return array
 	 */
 	public function get_cart_item_from_session( $cart_item, $values ) {
+		// WooCommerce has already merged the stored values into $cart_item, so the
+		// deposit has to be removed explicitly when it is no longer allowed.
+		if ( ! Utilities::can_user_use_deposits( get_current_user_id() ) ) {
+			unset( $cart_item['deposet'] );
+
+			return $cart_item;
+		}
+
 		if ( isset( $values['deposet'] ) ) {
 			$cart_item['deposet'] = $values['deposet'];
 		}
@@ -111,7 +119,12 @@ class CartHandler {
 	}
 
 	/**
-	 * Calculate deposit totals.
+	 * Drop deposits the current shopper is not allowed to use.
+	 *
+	 * Eligibility can change after an item was added: the shopper logs in or
+	 * creates an account during checkout, or the merchant changes the settings.
+	 * Totals are always recalculated before an order is created, so checking here
+	 * keeps the amount charged and the deposit recorded on the order in step.
 	 *
 	 * @param \WC_Cart $cart Cart object.
 	 */
@@ -120,8 +133,13 @@ class CartHandler {
 			return;
 		}
 
-		// Don't modify cart calculation here - let WooCommerce handle it
-		// We'll modify the total in recalculate_price method
+		if ( Utilities::can_user_use_deposits( get_current_user_id() ) ) {
+			return;
+		}
+
+		foreach ( array_keys( $cart->cart_contents ) as $cart_item_key ) {
+			unset( $cart->cart_contents[ $cart_item_key ]['deposet'] );
+		}
 	}
 
 	/**
